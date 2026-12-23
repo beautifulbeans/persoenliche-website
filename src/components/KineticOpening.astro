@@ -6,11 +6,13 @@
   const canvas = document.querySelector<HTMLCanvasElement>("[data-opening-threads]")!;
   const stage = canvas.closest<HTMLElement>("[data-opening-stage]")!;
   const name = stage.querySelector<HTMLElement>("[data-opening-name]")!;
+  const index = stage.querySelector<HTMLElement>(".opening-chapters")!;
   const letters = Array.from(name.querySelectorAll<HTMLElement>("[data-opening-letter]"));
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const dark = matchMedia("(prefers-color-scheme: dark)");
   const ctx = canvas.getContext("2d");
   let w = 0, h = 0, raf = 0, last = 0;
+  let indexTop = 0;
   let visible = true;
   let ink = "";
   let pointer = { x: 0, y: 0, weight: 0 };
@@ -49,7 +51,9 @@
       x = ex; y = ey;
     }
     // Mirrored handles keep the three curves tangent, even at their outer edges.
-    const leftX = .26 + edge * .105, leftY = (mobile ? .795 : .81) - edge * .15;
+    // Keep the low bend above the index, including on short landscape screens.
+    const bend = Math.min(mobile ? .795 : .81, indexTop ? (indexTop - 14) / h - .095 : 1);
+    const leftX = .26 + edge * .105, leftY = bend - edge * .15;
     const rightX = .74 + edge * .115, rightY = .225 + edge * .145;
     const ldx = .145 + edge * .01, ldy = -.05 - edge * .31 + twist * .024;
     const rdx = .185 - edge * .07, rdy = .017 - edge * .09 + twist * .034;
@@ -103,6 +107,7 @@
           const phase = (Math.hypot(x - r.x, y - r.y) - life * Math.max(w, h) * .75) / 55;
           if (Math.abs(phase) < 1) shift += (1 - life) * Math.sin(phase * Math.PI) * 22;
         }
+        if (indexTop && shift > 0) shift *= clamp((indexTop - y - 10) / 70);
         ctx.lineTo(x, y + shift);
       }
       ctx.stroke();
@@ -124,7 +129,8 @@
   function measure() {
     if (!ctx) return;
     const rect = stage.getBoundingClientRect();
-    const changed = w !== rect.width || h !== rect.height;
+    const changed = w !== rect.width || h !== rect.height || indexTop !== index.offsetTop;
+    indexTop = index.offsetTop;
     w = rect.width;
     h = rect.height;
     if (!w || !h) return;
@@ -175,7 +181,11 @@
   function parallax() {
     const shift = motion.matches || !h ? 0 : clamp(scrollY / h);
     if (!visible && shift >= 1) return;
-    canvas.style.transform = shift ? `translateY(${shift * h * .22}px)` : "";
+    // On phones the ribbon folds towards the rule, keeping the links clear.
+    const fold = shift * .44;
+    canvas.style.transform = !shift ? "" : indexTop
+      ? `translateY(${fold * (indexTop - h * .52)}px) scaleY(${1 - fold})`
+      : `translateY(${shift * h * .22}px)`;
     name.style.transform = shift ? `translateY(${shift * h * .09}px)` : "";
   }
   onScrollFrame(parallax);
@@ -191,4 +201,5 @@
   const observer = new ResizeObserver(measure);
   observer.observe(stage);
   observer.observe(name);
+  observer.observe(index);
 </script>

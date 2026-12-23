@@ -225,14 +225,19 @@ test.describe('phone gestures', () => {
     expect(await sample()).toBe(rest);
   });
 
-  test('switching languages after scrolling opens the visible chapter', async ({page}) => {
+  test('the tablet switch retains the chapter and the phone switch stays in the footer', async ({page}) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 768, height: 900 });
     await open(page, '/?lang=de#beruf');
     const chapter = page.locator('#vinyl');
     await chapter.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await page.locator('.site-header [data-language-switch]').tap();
     await expect(page).toHaveURL(/lang=en#vinyl$/);
     await expect(page.locator('#vinyl h3')).toBeInViewport();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('.site-header [data-language-switch]')).toBeHidden();
+    await page.locator('.nav-contact').tap();
+    await expect(page.locator('.site-footer [data-language-switch]')).toBeInViewport();
     await page.locator('.site-footer [data-language-switch]').tap();
     await expect(page).toHaveURL(/lang=de#kontakt$/);
     await expect(page.locator('#contact-title')).toBeInViewport();

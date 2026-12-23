@@ -16,7 +16,7 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
   let heightMotion: Animation | undefined;
   let flipRun = 0;
 
-  const showFace = (flipped: boolean) => {
+  const showFace = (flipped: boolean, animate = false) => {
     const startHeight = inner.getBoundingClientRect().height;
     heightMotion?.cancel();
     front.setAttribute("aria-hidden", String(flipped));
@@ -27,7 +27,7 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
     const endHeight = inner.getBoundingClientRect().height;
     // Leave the active face in normal flow. Font and viewport changes then need
     // no scripted sizing and cannot trigger recursive resize notifications.
-    if (!reduceMotion.matches && Math.abs(startHeight - endHeight) > 1) {
+    if (animate && Math.abs(startHeight - endHeight) > 1) {
       heightMotion = inner.animate(
         [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
         { duration: 230, easing: "cubic-bezier(.25,.8,.2,1)" },
@@ -35,10 +35,11 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
     }
   };
 
-  const setFlipped = async (flipped: boolean, moveFocus = false) => {
+  const setFlipped = async (flipped: boolean, moveFocus = false, keyboard = false) => {
     const run = ++flipRun;
     const outgoing = visibleFace;
     const incoming = flipped ? back : front;
+    const instant = reduceMotion.matches || keyboard;
     const startingTransform = getComputedStyle(outgoing).transform;
     motion?.cancel();
     card.classList.toggle("is-flipped", flipped);
@@ -50,12 +51,23 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
       motion = undefined;
       card.classList.remove("is-flipping");
       const control = flipped ? closeButton : openButton;
+      const top = card.getBoundingClientRect().top;
+      const header = document.querySelector("header.site-header")?.clientHeight ?? 0;
+      const behavior = instant ? "instant" : "smooth";
+      // On a short screen the return button can be a whole viewport below
+      // the title. Start reading at the heading instead of jumping to the end.
+      const heading = flipped && back.querySelector<HTMLElement>("h3, h4");
+      if (heading && card.offsetHeight > innerHeight - header - 24) {
+        if (moveFocus) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+        if (moveFocus || top < header) card.scrollIntoView({ block: "start", behavior });
+        return;
+      }
       if (moveFocus && control) {
         control.focus({ preventScroll: true });
-        const top = card.getBoundingClientRect().top;
-        const header = document.querySelector("header.site-header")?.clientHeight ?? 0;
         const bounds = control.getBoundingClientRect();
-        const behavior = reduceMotion.matches ? "instant" : "smooth";
         if (top < header && card.offsetHeight <= innerHeight - header - 24) {
           card.scrollIntoView({ block: "start", behavior });
         } else if (bounds.bottom > innerHeight || bounds.top < header) {
@@ -64,7 +76,7 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
       }
     };
 
-    if (reduceMotion.matches || outgoing === incoming) {
+    if (instant || outgoing === incoming) {
       showFace(flipped);
       finish();
       return;
@@ -72,18 +84,18 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
 
     card.classList.add("is-flipping");
     const direction = flipped ? 1 : -1;
-    const easing = "cubic-bezier(0.4, 0, 0.2, 1)";
+    // Accelerate into the edge, then carry that velocity into the return arc.
     motion = outgoing.animate(
       [{ transform: startingTransform }, { transform: `rotateY(${-90 * direction}deg)` }],
-      { duration: 180, easing, fill: "forwards" },
+      { duration: 165, easing: "cubic-bezier(.42,0,.72,.48)", fill: "forwards" },
     );
     await motion.finished.catch(() => undefined);
     if (run !== flipRun) return;
     motion.cancel();
-    showFace(flipped);
+    showFace(flipped, true);
     motion = incoming.animate(
       [{ transform: `rotateY(${90 * direction}deg)` }, { transform: "rotateY(0deg)" }],
-      { duration: 240, easing, fill: "forwards" },
+      { duration: 255, easing: "cubic-bezier(.2,.58,.24,1)", fill: "forwards" },
     );
     await motion.finished.catch(() => undefined);
     finish();
@@ -92,14 +104,14 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
   showFace(false);
   openButton?.addEventListener("click", (event) => {
     event.stopPropagation();
-    void setFlipped(true, true);
+    void setFlipped(true, true, event.detail === 0);
   });
   closeButton?.addEventListener("click", (event) => {
     event.stopPropagation();
-    void setFlipped(false, true);
+    void setFlipped(false, true, event.detail === 0);
   });
   card.addEventListener("keydown", event => {
-    if (event.key === "Escape" && card.classList.contains("is-flipped")) void setFlipped(false, true);
+    if (event.key === "Escape" && card.classList.contains("is-flipped")) void setFlipped(false, true, true);
   });
   card.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;

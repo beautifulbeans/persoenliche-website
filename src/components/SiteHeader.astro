@@ -1,21 +1,40 @@
 ---
 import LanguageSwitch from "./LanguageSwitch.astro";
 import StatusIsland from "./StatusIsland.astro";
+import { chapters } from "../data/chapters";
 
-const sections = [
-  { href: "#beruf", label: "Berufserfahrung", short: "Beruf" },
-  { href: "#ausbildung", label: "Studium + Bachelorarbeit", short: "Studium" },
-  { href: "#persoenlich", label: "Persönlich", short: "Privat" },
-  { href: "#kontakt", label: "Kontakt" },
-];
+const sections = [...chapters, { href: "#kontakt", label: "Kontakt", short: "" }];
 ---
 
 <header class="site-header" data-site-header>
   <StatusIsland />
 
   <nav aria-label="Hauptnavigation">
+    <button class="chapter-toggle" type="button" tabindex="0" aria-expanded="false" aria-controls="chapter-menu">
+      <span class="sr-only">Kapitelmenü</span>
+      <span class="chapter-caption">Kapitel</span>
+      <span class="chapter-lines" aria-hidden="true"></span>
+    </button>
+    <!-- Explicit tab stops keep the chapter links in WebKit's keyboard order
+         even when the browser normally skips links on Tab. -->
+    <div id="chapter-menu" class="chapter-menu" inert aria-hidden="true">
+      {chapters.map(({ href, label, short }) => (
+        <>
+          <a href={href} tabindex="0">
+            {href === "#persoenlich" ? label : short}
+            <i class="ph ph-arrow-down-right" aria-hidden="true"></i>
+          </a>
+          {href === "#ausbildung" && (
+            <a class="chapter-sub" href="#arbeit" tabindex="0">Bachelorarbeit<i class="ph ph-arrow-down-right" aria-hidden="true"></i></a>
+          )}
+        </>
+      ))}
+    </div>
     {sections.map(({ href, label, short }) => (
-      <a href={href} class:list={{ "nav-contact": href === "#kontakt" }}>
+      <a href={href} tabindex="0" class:list={{ "nav-contact": href === "#kontakt" }}>
+        {href === "#kontakt" && (
+          <span class="contact-icon"><span class="sr-only">{label}</span><i class="ph ph-envelope-simple" aria-hidden="true"></i></span>
+        )}
         <span class="nav-label">
           {["primary", "clone"].map((kind) => (
             <span class={`nav-label-${kind}`} aria-hidden={kind === "clone" ? "true" : undefined}>
@@ -39,12 +58,72 @@ const sections = [
   const header = document.querySelector<HTMLElement>("[data-site-header]")!;
   const nav = header.querySelector<HTMLElement>("nav")!;
   const marker = nav.querySelector<HTMLElement>(".nav-underline")!;
-  const items = Array.from(nav.querySelectorAll("a"), link => ({
+  const items = Array.from(nav.querySelectorAll<HTMLAnchorElement>(":scope > a"), link => ({
     link,
     section: document.getElementById(link.hash.slice(1))!,
   })).filter(item => item.section);
   const chapter = document.getElementById("kapitelwechsel");
+  const thesis = document.getElementById("arbeit")!;
+  const opening = document.querySelector<HTMLElement>(".opening-chapters")!;
+  const toggle = nav.querySelector<HTMLButtonElement>(".chapter-toggle")!;
+  const caption = toggle.querySelector<HTMLElement>(".chapter-caption")!;
+  const lines = toggle.querySelector<HTMLElement>(".chapter-lines")!;
+  const menu = nav.querySelector<HTMLElement>(".chapter-menu")!;
+  const menuLinks = Array.from(menu.querySelectorAll("a"));
   let active: HTMLAnchorElement | undefined;
+  let compact = false;
+  let currentHash = "";
+
+  function setMenu(open: boolean) {
+    if (open === !menu.inert) return;
+    toggle.setAttribute("aria-expanded", String(open));
+    menu.inert = !open;
+    menu.setAttribute("aria-hidden", String(!open));
+    header.classList.toggle("menu-open", open);
+  }
+  toggle.addEventListener("click", () => setMenu(compact && menu.inert));
+  document.addEventListener("click", event => {
+    if (!toggle.contains(event.target as Node)) setMenu(false);
+  });
+  document.addEventListener("focusin", event => {
+    const target = event.target as Node;
+    if (!toggle.contains(target) && !menu.contains(target)) setMenu(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || menu.inert) return;
+    setMenu(false);
+    toggle.focus({ preventScroll: true });
+  });
+  document.addEventListener("scroll", () => setMenu(false), { passive: true });
+  window.addEventListener("pagehide", () => setMenu(false));
+
+  function syncChapters(hash: string, docked: boolean) {
+    if (docked === compact && hash === currentHash) return;
+    const entering = !compact && docked;
+    compact = docked;
+    currentHash = hash;
+    if (!compact) setMenu(false);
+    opening.inert = compact;
+    header.classList.toggle("is-compact", compact);
+
+    for (const link of menuLinks) {
+      if (link.hash === hash) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    // Keep the caption short. The envelope marks the contact chapter on its own.
+    if (!compact) return;
+    const label = hash === "#arbeit" ? menu.querySelector(".chapter-sub") : active?.querySelector(".nav-short");
+    const title = label?.textContent?.trim() || (hash ? "Kapitel" : opening.querySelector("a")!.textContent!.trim());
+    if (caption.textContent === title) return;
+    const before = lines.getBoundingClientRect().left;
+    caption.textContent = title;
+    if (entering || prefersReducedMotion()) return;
+    for (const element of [caption, lines]) element.getAnimations().forEach(animation => animation.cancel());
+    const timing = { duration: 210, easing: "cubic-bezier(.23,1,.32,1)" };
+    const delta = before - lines.getBoundingClientRect().left;
+    lines.animate([{ transform: `translateX(${delta}px)` }, { transform: "none" }], timing);
+    caption.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], timing);
+  }
 
   const alignMarker = () => {
     marker.hidden = !active;
@@ -52,18 +131,24 @@ const sections = [
     marker.style.transform = `translateX(${active.offsetLeft}px) scaleX(${active.offsetWidth})`;
   };
   const syncNavigation = () => {
-    const markerY = Math.max(header.offsetHeight + 16, innerHeight * .3);
+    const height = header.offsetHeight;
+    const markerY = Math.max(height + 24, innerHeight * .3);
+    const index = opening.getBoundingClientRect();
+    const docked = index.height > 0 && index.top <= height;
     const atBottom = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
     const current = atBottom ? items.at(-1) : items.findLast(({ section }) => {
       const start = section.id === "persoenlich" ? chapter ?? section : section;
       return start.getBoundingClientRect().top <= markerY;
     });
+    const inThesis = current?.link.hash === "#ausbildung" && thesis.getBoundingClientRect().top <= markerY;
     header.classList.toggle("is-scrolled", scrollY > 12);
-    if (active === current?.link) return;
-    active?.removeAttribute("aria-current");
-    active = current?.link;
-    active?.setAttribute("aria-current", "location");
-    alignMarker();
+    if (active !== current?.link) {
+      active?.removeAttribute("aria-current");
+      active = current?.link;
+      active?.setAttribute("aria-current", "location");
+      alignMarker();
+    }
+    syncChapters(inThesis ? "#arbeit" : current?.link.hash ?? "", docked);
   };
   onScrollFrame(syncNavigation);
   new ResizeObserver(alignMarker).observe(nav);

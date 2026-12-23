@@ -98,7 +98,7 @@
   transition: transform .38s var(--ease-in-out);
 }
 .site-header a[aria-current] { color: var(--accent); }
-.nav-short { display: none; }
+.nav-short, .chapter-toggle, .chapter-menu, .contact-icon, .opening-chapters { display: none; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .site-header nav a:hover .nav-label > span { transform: translateY(-100%); }
   .status-island:hover .monogram { color: var(--accent); }
@@ -153,20 +153,148 @@ html[lang=en] .language-switch { flex-direction: row-reverse; }
   .nav-long { display: none; }
   .site-header nav { gap: 4vw; }
 }
-@media (max-width: 38rem) {
+/* The chapter index takes the place of the desktop navigation on phones.
+   The header keeps its height, even while the menu unfolds below it. */
+@media (max-width: 38rem), (max-width: 60rem) and (max-height: 31rem) and (pointer: coarse) {
   :root { --header-height: 4rem; }
-  .language-switch-header > :is(i, span) { display: none; }
-  .language-switch-header { margin-left: auto; font-size: .73rem; }
-  .language-switch-header button { min-width: 34px; padding-inline: .5rem; }
-  .site-header { gap: .5rem; }
-  .site-header nav { gap: clamp(.7rem, 3.45vw, 1.5rem); font-size: clamp(.745rem, 3.35vw, .9rem); }
+  .portfolio .opening-scroll, .language-switch-header, .nav-underline,
+  .site-header nav > a:not(.nav-contact), .nav-contact .nav-label { display: none; }
+  .opening-chapters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: absolute;
+    inset: auto var(--gutter) max(1.25rem, 3.4svh, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line-strong);
+    padding-top: .42rem;
+    transition: opacity .16s ease;
+  }
+  .opening-chapters[inert] { opacity: 0; }
+  .opening-chapters a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    gap: clamp(.35rem, 1.6vw, .7rem);
+    font-size: clamp(.875rem, 3.9vw, 1rem);
+    font-weight: 610;
+    letter-spacing: -.025em;
+  }
+  .opening-chapters i { color: var(--accent); font-size: 1.08em; }
+  .site-header { gap: .75rem; }
+  .site-header nav { position: static; flex: 1; gap: .75rem; align-items: center; margin-right: -.65rem; }
   .status-island { gap: .35rem; }
   .status-island .monogram { font-size: 1.85rem; }
   .status-island > i { font-size: .67rem; }
+  .site-header .nav-contact {
+    width: 48px;
+    height: 48px;
+    justify-content: center;
+  }
+  .contact-icon { display: flex; font-size: 1.55rem; }
+  .chapter-toggle {
+    display: inline-flex;
+    min-height: 48px;
+    margin-inline: auto;
+    gap: .8rem;
+    align-items: center;
+    font: 620 .9rem/1.35 var(--font-sans);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 140ms ease, transform 200ms var(--ease-out), visibility 140ms;
+  }
+  .is-compact .chapter-toggle { visibility: visible; opacity: 1; transform: none; }
+  .chapter-lines {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--accent);
+  }
+  .chapter-lines::before, .chapter-lines::after {
+    content: "";
+    grid-area: 1 / 1;
+    background: currentColor;
+    width: 100%;
+    height: 1.5px;
+    transform: translateY(-3px);
+    transition: transform 235ms var(--ease-out);
+  }
+  .chapter-lines::after { transform: translateY(3px); }
+  .menu-open .chapter-lines::before { transform: rotate(45deg); }
+  .menu-open .chapter-lines::after { transform: rotate(-45deg); }
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 100lvh;
+    background: rgb(20 16 12 / 12%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+  .site-header.menu-open::before { opacity: 1; pointer-events: auto; }
+  .chapter-menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    background: var(--canvas);
+    padding: .5rem var(--gutter) max(1.25rem, env(safe-area-inset-bottom));
+    border-bottom: 1px solid var(--line);
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform-origin: center top;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scaleY(.97);
+    transition: transform 175ms var(--ease-out), opacity .14s ease, visibility .16s;
+  }
+  .menu-open .chapter-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-duration: 230ms, 170ms, 0s;
+  }
+  .site-header .chapter-menu a {
+    border-top: 1px solid var(--line);
+    justify-content: space-between;
+    min-height: clamp(3.2rem, 8svh, 4.5rem);
+    font: 560 clamp(1.85rem, 7.8vw, 2.45rem)/1.1 var(--font-display);
+    letter-spacing: -.035em;
+    transform: translateY(-5px);
+    opacity: 0;
+    transition: opacity .12s, transform .2s var(--ease-out);
+  }
+  .site-header .chapter-menu .chapter-sub {
+    min-height: 44px;
+    margin: -.35rem 0 .4rem;
+    padding-left: 1.25rem;
+    border: 0;
+    font: 550 .92rem/1.35 var(--font-sans);
+    letter-spacing: -.01em;
+  }
+  .chapter-menu i { font-size: 1.2rem; }
+  .chapter-menu .chapter-sub i { font-size: 1rem; }
+  .menu-open .chapter-menu a { transform: none; opacity: 1; transition-duration: 165ms, 200ms; }
+  .menu-open .chapter-menu a:nth-child(2) { transition-delay: 24ms; }
+  .menu-open .chapter-menu a:nth-child(3) { transition-delay: 48ms; }
+  .menu-open .chapter-menu a:nth-child(4) { transition-delay: 72ms; }
+  .chapter-toggle:focus-visible .chapter-lines::before, .chapter-toggle:focus-visible .chapter-lines::after,
+  .chapter-toggle:focus-visible + .chapter-menu, .chapter-toggle:focus-visible + .chapter-menu a,
+  .chapter-menu:focus-within, .chapter-menu:focus-within a { transition: none; }
+  @media (max-height: 38rem) {
+    .opening-chapters { bottom: max(.45rem, env(safe-area-inset-bottom)); padding-top: 0; }
+  }
+  @media (max-height: 31rem) {
+    :root { --header-height: 3.5rem; }
+    .portfolio .opening-name { font-size: min(18vw, 24svh); }
+    .chapter-menu { padding-block: 0 max(.45rem, env(safe-area-inset-bottom)); }
+  }
 }
 
 @media (max-width: 19.9rem) {
-  .site-header nav { gap: 2.5vw; }
+  .portfolio .opening-chapters a i.ph { display: none; }
   .status-island { gap: .15rem; }
 }
 

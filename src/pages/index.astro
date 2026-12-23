@@ -12,6 +12,7 @@ import TeaRitual from "../components/TeaRitual.astro";
 import Timeline from "../components/Timeline.astro";
 import VinylPlayer from "../components/VinylPlayer.astro";
 import { profile } from "../data/profile";
+import { chapters } from "../data/chapters";
 import "../styles/portfolio.css";
 import "../styles/personal.css";
 import "../styles/play.css";
@@ -47,6 +48,11 @@ const structuredData = createProfilePageSchema({ siteUrl });
         <a class="opening-scroll" href="#beruf">
           <i class="ph ph-arrow-down" aria-hidden="true"></i>Werdegang
         </a>
+        <nav class="opening-chapters" aria-label="Kapitelübersicht">
+          {chapters.map(({ href, short }) => (
+            <a href={href} tabindex="0">{short}<i class="ph ph-arrow-down-right" aria-hidden="true"></i></a>
+          ))}
+        </nav>
       </div>
     </section>
 

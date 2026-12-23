@@ -12,7 +12,17 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await openHome(page);
     expect((await page.locator('.opening-stage').boundingBox())!.height).toBeGreaterThanOrEqual(900);
     await expect(page.locator('.opening-threads')).toBeVisible();
-    for (const link of await page.locator('.site-header nav a:visible').all()) {
+    const links = page.locator('.site-header nav > a:visible');
+    await expect(links).toHaveCount(width <= 608 ? 1 : 4);
+    if (width <= 608) {
+      await expect(links).toHaveAccessibleName('Kontakt');
+      await expect(page.locator('.opening-chapters a')).toHaveText(['Beruf', 'Studium', 'Privat']);
+      await expect(page.locator('.opening-chapters')).toBeInViewport({ ratio: 1 });
+    } else {
+      await expect(page.locator('.opening-chapters')).toBeHidden();
+      await expect(page.locator('.language-switch-header')).toBeVisible();
+    }
+    for (const link of await links.filter({ has: page.locator('.nav-label:visible') }).all()) {
       const label = link.locator('.nav-label-primary');
       const clone = link.locator('.nav-label-clone');
       await expect(label).toHaveCSS('transform', 'none');
@@ -43,22 +53,19 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 test.describe('touch navigation', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 900 } });
 
-  test('labels roll on tap and stay still with reduced motion', async ({ page }) => {
-    await openHome(page);
-    const work = page.getByRole('link', { name: 'Beruf', exact: true });
-    const label = work.locator('.nav-label-primary');
-    await work.tap();
-    await expect(label).not.toHaveCSS('transform', 'none');
-    await expect(page).toHaveURL(/#beruf$/);
-    await expect(work).toHaveAttribute('aria-current', 'location');
-    await expect(label).toHaveCSS('transform', 'none');
-
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openHome(page);
-    await work.tap();
-    await expect(page).toHaveURL(/#beruf$/);
-    await expect(work).toHaveAttribute('aria-current', 'location');
-    await expect(label).toHaveCSS('transform', 'none');
+  test('tablet labels roll on tap and stay still with reduced motion', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      await page.emulateMedia({ reducedMotion });
+      await openHome(page);
+      const work = page.getByRole('link', { name: 'Beruf', exact: true });
+      const label = work.locator('.nav-label-primary');
+      await work.tap();
+      if (reducedMotion === 'no-preference') await expect(label).not.toHaveCSS('transform', 'none');
+      await expect(page).toHaveURL(/#beruf$/);
+      await expect(work).toHaveAttribute('aria-current', 'location');
+      await expect(label).toHaveCSS('transform', 'none');
+    }
   });
 });
 

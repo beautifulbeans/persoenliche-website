@@ -38,6 +38,7 @@ const stations = groups.flatMap(group => group.entries);
         {group.entries.map(entry => {
           const logo = Object.entries(logos).find(([path]) => path.includes(`/${entry.logoKey}.`))?.[1].default;
           const showDetails = Boolean(entry.backDetails?.length);
+          const action = group.id === "ausbildung" ? "Studieninhalte ansehen" : "Weitere Aufgaben entdecken";
           return (
             <article id={entry.logoKey} class:list={["career-entry", { "is-current": entry.current }]} data-story-card>
               <header class="entry-header">
@@ -61,7 +62,9 @@ const stations = groups.flatMap(group => group.entries);
                         <div class="current-title">
                           <h4 data-level-up-target>{role.title}</h4>
                           <button class="journey-level-up" type="button" data-level-up title="Level-up-Klang abspielen" aria-label="Level-up-Klang abspielen">
-                            <i class="ph ph-speaker-high" aria-hidden="true"></i>
+                            <svg viewBox="0 0 11 12" width="11" height="12" fill="currentColor" aria-hidden="true">
+                              <path d="M4 0h3v2h2v2h2v2H8V5H7v7H4V5H3v1H0V4h2V2h2Z" />
+                            </svg>
                           </button>
                         </div>
                       ) : <strong>{role.title}</strong>}
@@ -80,14 +83,18 @@ const stations = groups.flatMap(group => group.entries);
                     {entry.description && <p class="journey-description">{entry.description}</p>}
                     {entry.highlights && (
                       <div class="journey-details">
-                        {entry.highlights.map(point => (
-                          <div><h5>{point.title}</h5><p>{point.text}</p></div>
+                        {entry.highlights.map((point, index) => (
+                          <div class="journey-point">
+                            <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                            <h5>{point.title}</h5>
+                            <p>{point.text}</p>
+                          </div>
                         ))}
                       </div>
                     )}
                     {showDetails && (
-                      <button class="site-action" type="button" data-flip-open aria-expanded="false" aria-label={`Genauer ansehen, ${entry.title}`}>
-                        Genauer ansehen <i class="ph ph-arrow-clockwise" aria-hidden="true"></i>
+                      <button class="site-action" type="button" data-flip-open aria-expanded="false" aria-label={`${action}, ${entry.title}`}>
+                        {action} <i class="ph ph-arrow-clockwise" aria-hidden="true"></i>
                       </button>
                     )}
                   </div>
@@ -96,8 +103,12 @@ const stations = groups.flatMap(group => group.entries);
                       <h4>{entry.backTitle}</h4>
                       {entry.backIntro && <p class="journey-back-intro">{entry.backIntro}</p>}
                       <div class="journey-back-grid">
-                        {entry.backDetails.map(detail => (
-                          <article><h5>{detail.title}</h5><p>{detail.text}</p></article>
+                        {entry.backDetails.map((detail, index) => (
+                          <article class="journey-point">
+                            <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                            <h5>{detail.title}</h5>
+                            <p>{detail.text}</p>
+                          </article>
                         ))}
                       </div>
                       <button class="site-action" type="button" data-flip-close aria-label={`Zur Vorderseite, ${entry.title}`}>
@@ -120,36 +131,65 @@ const stations = groups.flatMap(group => group.entries);
   import { initializeFlipCard } from "../scripts/flip-card";
   const levelUpButton = document.querySelector<HTMLButtonElement>("[data-level-up]");
   const levelUpTarget = document.querySelector<HTMLElement>("[data-level-up-target]");
+  const arrow = levelUpButton?.querySelector("svg");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let levelUpAudio: AudioContext | undefined;
+  let playingUntil = 0;
 
   levelUpButton?.addEventListener("click", async (event) => {
     event.stopPropagation();
+    if (levelUpAudio?.state === "running" && levelUpAudio.currentTime < playingUntil) return;
 
-    if (!reducedMotion.matches && levelUpTarget) {
-      levelUpTarget.getAnimations().forEach((animation) => animation.cancel());
-      levelUpTarget.animate(
-        [
-          { transform: "scale(1)" },
-          { transform: "scale(1.032)", offset: 0.48 },
-          { transform: "scale(1)" },
-        ],
-        { duration: 410, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-      );
+    if (!reducedMotion.matches && event.detail) {
+      arrow?.animate([
+        { transform: "translateY(0)", easing: "ease-in" },
+        { transform: "translateY(2px) scaleY(.85)", offset: .12, easing: "cubic-bezier(.15,.75,.3,1)" },
+        { transform: "translateY(-9px)", offset: .51, easing: "ease-in" },
+        { transform: "translateY(1px)", offset: .82, easing: "ease-out" },
+        { transform: "translateY(0)" },
+      ], { duration: 550 });
+      levelUpTarget?.animate([
+        { transform: "none" },
+        { transform: "translateY(-2px) scale(1.012)", offset: .42 },
+        { transform: "none" },
+      ], { duration: 440, easing: "cubic-bezier(.3,0,.2,1)" });
     }
 
     try {
+      // Initialising the output device can block the main thread on a cold
+      // start. Let the compositor take over the jump before opening it.
+      if (!levelUpAudio && event.detail && !reducedMotion.matches &&
+          typeof scheduler !== "undefined" && scheduler.yield) {
+        await new Promise(requestAnimationFrame);
+        await scheduler.yield();
+      }
       levelUpAudio ??= new AudioContext();
       await levelUpAudio.resume();
       const start = levelUpAudio.currentTime;
-      const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1318.51];
-      const noteLength = .055;
+      if (start < playingUntil) return;
+      // NES PowerUpGrabFreqData, played in reverse order at one pitch per two 60 Hz frames.
+      // https://6502disassembly.com/nes-smb/SuperMarioBros.html
+      const notes = [
+        523, 391, 523, 658, 782, 1045, 782,
+        414, 523, 621, 829, 621, 829, 1045, 1243, 1645, 1243,
+        466, 586, 695, 932, 695, 932, 1165, 1381, 1864, 1381,
+      ];
+      const real = new Float32Array(33);
+      const imaginary = new Float32Array(33);
+      for (let harmonic = 1; harmonic < real.length; harmonic += 1) {
+        const phase = 2 * Math.PI * harmonic * 0.25;
+        real[harmonic] = (2 * Math.sin(phase)) / (Math.PI * harmonic);
+        imaginary[harmonic] = (2 * (1 - Math.cos(phase))) / (Math.PI * harmonic);
+      }
+      const pulseWave = levelUpAudio.createPeriodicWave(real, imaginary);
+      const noteLength = 2 / 60;
+      playingUntil = start + noteLength * notes.length;
       notes.forEach((frequency, index) => {
         if (!levelUpAudio) return;
         const oscillator = levelUpAudio.createOscillator();
         const gain = levelUpAudio.createGain();
         const noteStart = start + index * noteLength;
-        oscillator.type = "triangle";
+        oscillator.setPeriodicWave(pulseWave);
         oscillator.frequency.setValueAtTime(frequency, noteStart);
         gain.gain.setValueAtTime(0, noteStart);
         gain.gain.linearRampToValueAtTime(0.04, noteStart + 0.0015);
@@ -163,6 +203,27 @@ const stations = groups.flatMap(group => group.entries);
     } catch {
       // The visual response still works when Web Audio is unavailable.
     }
+  });
+
+  // Reveal only the rows entering the viewport together. Nothing stays hidden
+  // while waiting for script execution, a deep link or a very fast scroll.
+  const reveal = new IntersectionObserver((records, observer) => {
+    let order = 0;
+    for (const { target, isIntersecting } of records) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      if (reducedMotion.matches) continue;
+      target.animate([
+        { transform: "translateY(9px)", opacity: .16 },
+        { transform: "none", opacity: 1 },
+      ], { duration: 390, delay: order++ * 42, fill: "backwards", easing: "cubic-bezier(.23,1,.32,1)" });
+    }
+  });
+  document.querySelectorAll(".journey-details .journey-point").forEach(point => reveal.observe(point));
+  reducedMotion.addEventListener("change", () => {
+    if (!reducedMotion.matches) return;
+    document.querySelectorAll(".journey-point, [data-level-up-target], [data-level-up] svg")
+      .forEach(el => el.getAnimations().forEach(animation => animation.cancel()));
   });
 
   document.querySelectorAll<HTMLElement>(".journey-card.has-flip").forEach((card) => {
