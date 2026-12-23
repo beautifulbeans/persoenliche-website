@@ -195,7 +195,7 @@ test('rapid reversal and reduced motion leave the correct face accessible', asyn
   await openHome(page);
   const card = page.locator('.journey-card.has-flip').first();
   await card.locator('[data-flip-open]').click();
-  await card.locator('h4').first().click({ force: true });
+  await card.locator('.journey-card-front').dispatchEvent('click');
   await expect(card).not.toHaveClass(/is-flipped/);
   await expect(card.locator('[data-flip-front]')).toHaveAttribute('aria-hidden', 'false');
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -214,5 +214,18 @@ test('the pickup stays light and SEO stays German with the English interface', a
   const pickup = page.locator('.turntable-arm > span');
   const channels = await pickup.evaluate(e => getComputedStyle(e).backgroundColor.match(/\d+/g)!.map(Number));
   expect(Math.min(...channels)).toBeGreaterThan(180);
-  await expect(page.locator('.interest-track')).toHaveCSS('animation-play-state', 'running');
+  // The new platter is motion-driven in view and suspended outside of it.
+  await page.locator('.turntable').scrollIntoViewIfNeeded();
+  const playback = () => page.locator('.vinyl-disc-label').evaluate(el => el.getAnimations().find(a => a.effect?.getTiming().iterations === Infinity)?.playState);
+  await expect.poll(playback).toBe('running');
+  await page.locator('[data-vinyl-button]').click();
+  await expect.poll(playback).toBe('paused');
+  await expect(page.locator('[data-vinyl-button]')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('[data-album="radiohead"]').click();
+  await expect(page.locator('[data-album-detail="radiohead"]')).toBeVisible();
+  await expect(page.locator('[data-vinyl-button]')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('[data-vinyl-button]').click();
+  await expect.poll(playback).toBe('running');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(playback).toBe('paused');
 });

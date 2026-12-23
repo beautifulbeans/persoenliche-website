@@ -131,7 +131,7 @@ test("last eight attempts and unlocked levels survive reload only in this sessio
       Object.keys(localStorage).filter((key) => key.startsWith("tea-trail:")),
     ),
   ).toEqual([]);
-  const context = await browser.newContext();
+  const context = await browser.newContext({ locale: "de-AT" });
   const fresh = await context.newPage();
   await fresh.goto(new URL("/tea-trail/", page.url()).href);
   await expect(fresh.locator(".tt-history-section tbody tr")).toHaveCount(0);

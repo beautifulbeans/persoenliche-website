@@ -13,17 +13,26 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let visibleFace = front;
   let motion: Animation | undefined;
+  let heightMotion: Animation | undefined;
   let flipRun = 0;
 
-  const setHeight = () => {
-    inner.style.height = `${(card.classList.contains("is-flipped") ? back : front).scrollHeight}px`;
-  };
   const showFace = (flipped: boolean) => {
+    const startHeight = inner.getBoundingClientRect().height;
+    heightMotion?.cancel();
     front.setAttribute("aria-hidden", String(flipped));
     back.setAttribute("aria-hidden", String(!flipped));
     front.toggleAttribute("inert", flipped);
     back.toggleAttribute("inert", !flipped);
     visibleFace = flipped ? back : front;
+    const endHeight = inner.getBoundingClientRect().height;
+    // Leave the active face in normal flow. Font and viewport changes then need
+    // no scripted sizing and cannot trigger recursive resize notifications.
+    if (!reduceMotion.matches && Math.abs(startHeight - endHeight) > 1) {
+      heightMotion = inner.animate(
+        [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
+        { duration: 230, easing: "cubic-bezier(.25,.8,.2,1)" },
+      );
+    }
   };
 
   const setFlipped = async (flipped: boolean, moveFocus = false) => {
@@ -34,14 +43,25 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
     motion?.cancel();
     card.classList.toggle("is-flipped", flipped);
     openButton?.setAttribute("aria-expanded", String(flipped));
-    setHeight();
 
     const finish = () => {
       if (run !== flipRun) return;
       motion?.cancel();
       motion = undefined;
       card.classList.remove("is-flipping");
-      if (moveFocus) (flipped ? closeButton : openButton)?.focus({ preventScroll: true });
+      const control = flipped ? closeButton : openButton;
+      if (moveFocus && control) {
+        control.focus({ preventScroll: true });
+        const top = card.getBoundingClientRect().top;
+        const header = document.querySelector("header.site-header")?.clientHeight ?? 0;
+        const bounds = control.getBoundingClientRect();
+        const behavior = reduceMotion.matches ? "instant" : "smooth";
+        if (top < header && card.offsetHeight <= innerHeight - header - 24) {
+          card.scrollIntoView({ block: "start", behavior });
+        } else if (bounds.bottom > innerHeight || bounds.top < header) {
+          control.scrollIntoView({ block: "nearest", behavior });
+        }
+      }
     };
 
     if (reduceMotion.matches || outgoing === incoming) {
@@ -70,7 +90,6 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
   };
 
   showFace(false);
-  setHeight();
   openButton?.addEventListener("click", (event) => {
     event.stopPropagation();
     void setFlipped(true, true);
@@ -78,6 +97,9 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
   closeButton?.addEventListener("click", (event) => {
     event.stopPropagation();
     void setFlipped(false, true);
+  });
+  card.addEventListener("keydown", event => {
+    if (event.key === "Escape" && card.classList.contains("is-flipped")) void setFlipped(false, true);
   });
   card.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
@@ -87,8 +109,4 @@ export function initializeFlipCard({ card, inner, front, back, openButton, close
     void setFlipped(!card.classList.contains("is-flipped"));
   });
   reduceMotion.addEventListener("change", () => void setFlipped(card.classList.contains("is-flipped")));
-  void document.fonts.ready.then(setHeight);
-  const resizeObserver = new ResizeObserver(setHeight);
-  resizeObserver.observe(front);
-  resizeObserver.observe(back);
 }

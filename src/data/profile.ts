@@ -2,21 +2,18 @@ export type TimelineEntry = {
   period: string;
   title: string;
   organization?: string;
-  description: string;
-  details?: string[];
+  description?: string;
+  highlights?: { title: string; text: string }[];
   context?: string;
   backTitle?: string;
   backIntro?: string;
   backDetails?: {
-    icon: string;
     title: string;
     text: string;
   }[];
   current?: boolean;
-  icon: string;
   companionTitle: string;
-  companionDetail?: string;
-  logoKey?: string;
+  logoKey: string;
   logoAlt?: string;
   logoMonogram?: string;
   roleProgression?: {
@@ -32,8 +29,7 @@ export const profile = {
   currentOrganization: "DERTOUR Austria GmbH",
   statement:
     "Portfolio, Lebenslauf und ein kleiner Einblick in die Person dahinter.",
-  focus:
-    "Von SEO und Website-Content bis zu E-Mail-Marketing und CMS-Pflege.",
+
   thesis: {
     title:
       "Kreative Synergien: Die Zukunft der Zusammenarbeit von KI und Künstlern",
@@ -44,24 +40,20 @@ export const profile = {
     readerUrl: "./bachelorarbeit/",
     takeaways: [
       {
-        icon: "ph-magnifying-glass",
         title: "Herangehensweise",
-        text: "Literatur zu Kreativität, KI, Urheberrecht und drei konkreten Tools trifft auf fünf leitfadengestützte Experteninterviews und eine qualitative Inhaltsanalyse mit MAXQDA.",
+        text: "Ich habe drei KI-Werkzeuge vorgestellt und fünf Interviews mit Kunstschaffenden in MAXQDA ausgewertet.",
       },
       {
-        icon: "ph-intersect-three",
-        title: "Ko-Kreativität statt Ersatz",
-        text: "Das stärkste Zukunftsmodell ist die Zusammenarbeit: KI gibt Impulse und erleichtert Schritte, während Menschen Bedeutung, Auswahl und Richtung bestimmen.",
+        title: "Zufall als Impuls",
+        text: "Gerade wenn die KI etwas Unerwartetes liefert, kann daraus die Idee für den nächsten Entwurf entstehen.",
       },
       {
-        icon: "ph-sparkle",
-        title: "Neue kreative Zugänge",
-        text: "Schnelleres Experimentieren, stärker individualisierte Ergebnisse und ein einfacherer Einstieg können neue Formen von Kunst und neues Interesse daran ermöglichen.",
+        title: "Ein Werk, viele Varianten",
+        text: "Die Befragten sahen eine Chance darin, ein Werk an die Interessen der Menschen anzupassen, die es betrachten.",
       },
       {
-        icon: "ph-scales",
-        title: "Die kritische Seite",
-        text: "Urheberrecht, Kennzeichnung und Trainingsdaten bleiben ebenso offen wie Missbrauch, Leistungsdruck und die Frage, ob Einzigartigkeit und Emotion verloren gehen.",
+        title: "Was sichtbar bleiben soll",
+        text: "Allen fünf war wichtig, dass der Einsatz von KI erkennbar ist. Mehrere wünschten sich besseren Schutz vor Kopien.",
       },
     ],
   },
@@ -69,7 +61,7 @@ export const profile = {
 
 export const work: TimelineEntry[] = [
   {
-    period: "August 2024 - heute",
+    period: "August 2024 – heute",
     title: "Specialist E-Commerce",
     organization: "DERTOUR Austria GmbH",
     companionTitle: "DERTOUR Austria",
@@ -80,98 +72,89 @@ export const work: TimelineEntry[] = [
         current: true,
       },
       {
-        period: "August 2024 - September 2026",
+        period: "August 2024 – September 2026",
         title: "Mitarbeiter im Marketing und E-Commerce",
       },
     ],
-    description:
-      "Zentrale Anlaufstelle für Website-Content und operative Kampagnenumsetzung.",
-    details: [
-      "Website-Content und Kampagnen",
-      "SEO und GEO",
-      "Webanalyse und KPI-Reporting",
-      "E-Mail-Marketing und CRM",
+    highlights: [
+      {
+        title: "Website und Kampagnen",
+        text: "Für unsere Reisekampagnen stimme ich die Inhalte ab und pflege die Seiten im Magnolia CMS.",
+      },
+      {
+        title: "SEO und GEO",
+        text: "Mit SISTRIX und der Google Search Console verfolge ich unsere Platzierungen bei Google. Auch die Sichtbarkeit in KI-Suchsystemen gehört zu meinen Aufgaben.",
+      },
+      {
+        title: "ChatGPT Ads",
+        text: "Für ChatGPT Ads erstelle ich die Werbesujets und verteile das Kampagnenbudget.",
+      },
+      {
+        title: "E-Mail-Marketing und CRM",
+        text: "Ich erstelle und versende Newsletter, pflege die Verteiler und werte aus, welche Inhalte gut ankommen.",
+      },
     ],
-    backTitle: "Schwerpunkte im E-Commerce",
+    backTitle: "Analyse, CRM und Gestaltung",
     backDetails: [
       {
-        icon: "ph-browser",
-        title: "Content-Management",
-        text: "Content-Koordination, laufende Seitenpflege und Kampagnenumsetzung in Magnolia CMS.",
-      },
-      {
-        icon: "ph-magnifying-glass",
-        title: "SEO und GEO",
-        text: "Keyword-Monitoring, Site Health sowie Ableitung und Umsetzung von SEO-Maßnahmen. Einordnung von Google-Updates und Monitoring der Sichtbarkeit in generativen Suchsystemen.",
-      },
-      {
-        icon: "ph-chart-line-up",
         title: "Webanalyse und Reporting",
-        text: "Klick- und Trendanalysen sowie Auswertung von SEO-Projekten mit Adobe Analytics, SISTRIX und Google Search Console. KPI-Auswahl und regelmäßiges Reporting als Entscheidungsgrundlage.",
+        text: "In Adobe Analytics untersuche ich, welche Seiten und Links häufig aufgerufen werden. Für unsere Berichte wähle ich die passenden Kennzahlen aus.",
       },
       {
-        icon: "ph-envelope-simple",
-        title: "Newsletter-Marketing",
-        text: "Newsletter-Erstellung und Performance-Optimierung entlang der Customer Journey. Laufende Pflege der Versandverteiler.",
+        title: "Suchmaschinenoptimierung",
+        text: "Ich beobachte Google-Updates, prüfe die technische Website-Qualität und leite daraus konkrete SEO-Maßnahmen ab.",
       },
       {
-        icon: "ph-users",
-        title: "CRM und Segmentierung",
-        text: "Kundendatenanalyse, Zielgruppensegmentierung und CRM-Mailings in Microsoft Dynamics. Mitarbeit an der Kommunikationsstrategie für das Kundenkonto.",
+        title: "Kundenkonto",
+        text: "Für Mailings in Microsoft Dynamics bilde ich Zielgruppen aus Kundendaten. Ich arbeite auch an der Kommunikation rund ums Kundenkonto mit.",
       },
       {
-        icon: "ph-paint-brush",
-        title: "Gestaltung und Abstimmung",
-        text: "Gestaltung von Kampagnensujets und digitalen Werbemitteln. Abstimmung mit den beteiligten Fachbereichen.",
+        title: "Digitale Werbemittel",
+        text: "Ich gestalte Kampagnensujets und stimme die digitalen Werbemittel mit den beteiligten Fachbereichen ab.",
       },
     ],
     current: true,
-    icon: "ph-briefcase",
     logoKey: "dertour-austria",
     logoAlt: "Logo der DERTOUR Austria GmbH",
     logoMonogram: "DT",
   },
   {
-    period: "März 2022 - Februar 2024",
+    period: "März 2022 – Februar 2024",
     title: "Werkstudent externe Kommunikation und Marketing",
     organization: "Landkreis Passau Gesundheitseinrichtungen",
     companionTitle: "Landkreis Passau",
-    companionDetail: "Gesundheitseinrichtungen",
-    description:
-      "Digitale Kommunikation, redaktionelle Website-Arbeit und Gestaltung für unterschiedliche interne und externe Berührungspunkte.",
-    details: [
-      "Homepages, Unterseiten und SEO",
-      "Social Media, Flyer und Plakate",
-      "Stellenanzeigen und Mitarbeiterkommunikation",
-      "Mitwirkung an einer Mitarbeiter-Info-App",
+    highlights: [
+      {
+        title: "Web und Print",
+        text: "Ich betreute die Websites der Kliniken, schrieb Beiträge für Social Media und gestaltete Flyer und Plakate.",
+      },
+      {
+        title: "Personal und Kommunikation",
+        text: "Neben der Planung von Stellenanzeigen war ich an der Entwicklung einer internen Mitarbeiter-App beteiligt.",
+      },
     ],
     context: "Parallel zum Bachelorstudium",
     backTitle: "Marketingpraxis im Studium",
     backIntro:
-      "Während meines Bachelorstudiums arbeitete ich als Werkstudent in der externen Kommunikation und im Marketing.",
+      "Bei Stellenausschreibungen entschied die gesuchte Berufsgruppe mit darüber, wo wir eine Anzeige schalteten.",
     backDetails: [
       {
-        icon: "ph-newspaper",
         title: "Recruiting",
-        text: "Stellenanzeigen für Printmedien, Indeed, Ärztestellen und weitere passende Kanäle planen und publizieren.",
+        text: "Ich plante und veröffentlichte Stellenanzeigen in Printmedien, auf Indeed und bei Ärztestellen.",
       },
       {
-        icon: "ph-wallet",
         title: "Budget",
-        text: "Geeignete Medien auswählen und bei der Schaltung von Stellenanzeigen mit einem festen Budget arbeiten.",
+        text: "Je nach Stelle wählte ich aus, in welchen Medien sich eine Anzeige im Rahmen des Budgets lohnte.",
       },
       {
-        icon: "ph-browser",
         title: "Website und SEO",
-        text: "Seiten und Unterseiten erstellen, Inhalte pflegen und erste SEO-Aufgaben übernehmen.",
+        text: "Ich legte neue Seiten für die Kliniken an, hielt die Inhalte aktuell und übernahm erste SEO-Aufgaben.",
       },
       {
-        icon: "ph-device-mobile",
         title: "Mitarbeiter-App",
-        text: "An Layout, Inhalten und Funktionen einer internen Mitarbeiter-Info-App mitarbeiten.",
+        text: "Bei der App für die Beschäftigten arbeitete ich am Layout, an den Inhalten und an den Funktionen mit.",
       },
     ],
-    icon: "ph-megaphone",
     logoKey: "landkreis-passau-gesundheit",
     logoAlt: "Logo der Landkreis Passau Gesundheitseinrichtungen",
     logoMonogram: "LGP",
@@ -180,39 +163,34 @@ export const work: TimelineEntry[] = [
 
 export const education: TimelineEntry[] = [
   {
-    period: "Oktober 2020 - Mai 2024",
+    period: "Oktober 2020 – Mai 2024",
     title: "Medien und Kommunikation (B.A.)",
     organization: "Universität Passau",
     companionTitle: "Universität Passau",
     description:
-      "Bachelorstudium mit Schwerpunkten in Medien, Kommunikation und digitaler Öffentlichkeit. 2024 mit der Gesamtnote 2,3 abgeschlossen.",
-    context: "Bachelor of Arts · Abschluss 2024",
+      "In Passau habe ich mich mit Medien und digitaler Öffentlichkeit beschäftigt. Dazu kamen Kurse in Wirtschaft und Informatik.",
+    context: "Bachelor of Arts · Abschlussnote 2,3",
     backTitle: "Was im Studium zusammenkam",
     backIntro:
       "Kommunikationswissenschaft im Mittelpunkt, ergänzt durch Einblicke in Wirtschaft und Informatik.",
     backDetails: [
       {
-        icon: "ph-chats-circle",
         title: "Medien und Kommunikation",
         text: "Theorien, Modelle und Forschung zu Medien, Kommunikation und öffentlicher Verständigung.",
       },
       {
-        icon: "ph-chart-pie-slice",
         title: "Zusatzmodule",
         text: "Ergänzende Grundlagen aus Wirtschaft und Informatik.",
       },
       {
-        icon: "ph-brain",
         title: "Bachelorarbeit",
         text: "Abschlussarbeit über die Zusammenarbeit von KI und Kunst, mit Blick auf Potenziale und kritische Fragen.",
       },
       {
-        icon: "ph-books",
-        title: "Davor: BAE",
+        title: "Vor dem Wechsel",
         text: "2019 begann ich mit Business Administration & Economics und wechselte nach zwei Semestern zu Medien und Kommunikation.",
       },
     ],
-    icon: "ph-graduation-cap",
     logoKey: "universitaet-passau",
     logoAlt: "Logo der Universität Passau",
     logoMonogram: "UP",
@@ -223,7 +201,6 @@ export const education: TimelineEntry[] = [
     organization: "Adalbert-Stifter-Gymnasium Passau",
     companionTitle: "Adalbert-Stifter-Gymnasium",
     description: "Allgemeine Hochschulreife in Bayern.",
-    icon: "ph-certificate",
     logoKey: "asg-passau",
     logoAlt: "Logo des Adalbert-Stifter-Gymnasiums Passau",
     logoMonogram: "ASG",

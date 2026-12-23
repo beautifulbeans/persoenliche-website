@@ -11,6 +11,7 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL,
+    locale: "de-AT",
     viewport: { width: 1440, height: 1000 },
     launchOptions: {
       executablePath:

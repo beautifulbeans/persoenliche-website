@@ -1,4 +1,5 @@
 ---
+import "../styles/vinyl.css";
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 
@@ -126,13 +127,10 @@ const albums = [
 }));
 ---
 
-<article class="play-card sound-card" id="vinyl" data-reveal="left" data-sound-card data-album-theme={albums[0].key}>
+<article class="play-card sound-card" id="vinyl" data-sound-card data-album-theme={albums[0].key}>
   <header class="vinyl-intro">
-    <span class="vinyl-intro-icon" aria-hidden="true"><i class="ph ph-vinyl-record"></i></span>
-    <div>
-      <h3>Musik, manchmal mit Seitenwechsel.</h3>
-      <p>Musik gehört bei mir eigentlich immer dazu. Meistens über Spotify, manchmal auf Vinyl. An Platten mag ich, dass ich bei einem Album eher dranbleibe und genauer zuhöre. Gerade bei Konzeptalben macht das Spaß.</p>
-    </div>
+    <h3>Musik, manchmal mit Seitenwechsel.</h3>
+    <p>Meistens läuft bei mir Spotify. Wenn ich eine Platte auflege, höre ich das Album in der Regel von Anfang bis Ende. Gerade bei Konzeptalben mag ich das.</p>
   </header>
 
   <div class="vinyl-console">
@@ -144,10 +142,12 @@ const albums = [
             <i></i>
           </span>
         </span>
+        <span class="turntable-switch" aria-hidden="true"><i></i></span>
+        <span class="record-sleeve" aria-hidden="true"></span>
         <span class="sr-only">Plattenspieler starten oder stoppen</span>
       </button>
       <span class="turntable-arm" aria-hidden="true"><span></span></span>
-      <span class="vinyl-nudge" aria-hidden="true"></span>
+      <span class="turntable-rpm" aria-hidden="true">33 ⅓</span>
     </div>
 
     <div class="album-copy-stack" aria-live="polite">
@@ -160,14 +160,13 @@ const albums = [
               href={album.spotifyUrl}
               target="_blank"
               rel="noreferrer"
-              aria-label={`${album.title} von ${album.artist} auf Spotify hören`}
             >
               <i class="ph ph-spotify-logo" aria-hidden="true"></i>
-              <span>Auf Spotify hören</span>
+              <span>Auf Spotify hören</span><span class="sr-only" translate="no">{album.title}</span>
               <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
             </a>
           </div>
-          <h3>{album.title}</h3>
+          <h4 translate="no">{album.title}</h4>
           <div class="favorite-tracks">
             <span>Meine Favoriten</span>
             <ol>
@@ -201,7 +200,7 @@ const albums = [
             <span class="album-choice-record" aria-hidden="true"><i></i></span>
             <span class="album-choice-cover">
               {album.cover ? (
-                <Image src={album.cover} alt={`Cover von ${album.title} von ${album.artist}`} widths={[180, 320]} sizes="(max-width: 40rem) 7.5rem, 8.5rem" loading="lazy" />
+                <Image src={album.cover} alt={`Cover von ${album.title} von ${album.artist}`} widths={[160, 320, 480]} sizes="(max-width: 40rem) 6.5rem, 9.5rem" loading="lazy" />
               ) : (
                 <span class="album-choice-fallback" aria-label={`${album.title} - Cover kann lokal ergänzt werden`}>
                   <strong>{album.monogram}</strong>
@@ -209,7 +208,7 @@ const albums = [
               )}
             </span>
           </span>
-          <span class="album-choice-copy">
+          <span class="album-choice-copy" aria-hidden="true" translate="no">
             <strong>{album.title}</strong>
             <small>{album.artist}</small>
           </span>
@@ -231,94 +230,125 @@ const albums = [
     const albumLibrary = soundCard.querySelector<HTMLElement>("[data-album-library]");
     const previousAlbums = soundCard.querySelector<HTMLButtonElement>('[data-album-scroll="previous"]');
     const nextAlbums = soundCard.querySelector<HTMLButtonElement>('[data-album-scroll="next"]');
-    let rescueTimer = 0;
-    let rescueRestartTimer = 0;
-    let rescueFinishTimer = 0;
-    let albumRun = 0;
+    const disc = turntable?.querySelector<HTMLElement>(".vinyl-disc");
+    const label = disc?.querySelector<HTMLElement>(".vinyl-disc-label");
+    const sleeve = turntable?.querySelector<HTMLElement>(".record-sleeve");
+    if (!disc || !label || !turntable || !vinylButton || !albumLibrary || !sleeve) return;
 
-    const setPlaying = (playing: boolean) => {
-      vinylButton?.setAttribute("aria-pressed", String(playing));
+    // Rotate the label at 33⅓ rpm. Keeping the concentric grooves fixed
+    // avoids shimmering on low-density screens and shrinks the rotating layer.
+    const spin = label.animate([{ rotate: "0deg" }, { rotate: "360deg" }], {
+      duration: 1800, iterations: Infinity,
+    });
+    spin.pause();
+    const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let speed = 0;
+    let frame = 0;
+    let swapping = false;
+    const syncTurntable = () => {
+      cancelAnimationFrame(frame);
+      const on = vinylButton.getAttribute("aria-pressed") === "true";
+      turntable.classList.toggle("is-playing", on && !swapping);
+      if (!visible || document.hidden || prefersReducedMotion() || swapping) {
+        spin.pause();
+        speed = 0;
+        return;
+      }
+      const target = on ? 1 : 0;
+      const from = speed;
+      if (target === from) return;
+      const start = performance.now();
+      spin.updatePlaybackRate(Math.max(.001, speed));
+      spin.play();
+      const run = (now: number) => {
+        const t = Math.max(0, Math.min(1, (now - start) / (on ? 820 : 1160)));
+        speed = from + (target - from) * t * (2 - t);
+        if (!speed && !on) spin.pause();
+        else spin.updatePlaybackRate(Math.max(.001, speed));
+        if (t < 1) frame = requestAnimationFrame(run);
+      };
+      frame = requestAnimationFrame(run);
     };
 
-    const clearRescue = () => {
-      window.clearTimeout(rescueTimer);
-      window.clearTimeout(rescueRestartTimer);
-      window.clearTimeout(rescueFinishTimer);
-      turntable?.classList.remove("is-rescuing");
-    };
-
-    const scheduleRescue = () => {
-      clearRescue();
-      rescueTimer = window.setTimeout(() => {
-        if (vinylButton?.getAttribute("aria-pressed") === "true") return;
-        turntable?.classList.add("is-rescuing");
-        rescueRestartTimer = window.setTimeout(() => setPlaying(true), prefersReducedMotion() ? 0 : 610);
-        rescueFinishTimer = window.setTimeout(() => {
-          turntable?.classList.remove("is-rescuing");
-        }, prefersReducedMotion() ? 100 : 1250);
-      }, 5000);
-    };
-
-    vinylButton?.addEventListener("click", () => {
-      const playing = vinylButton.getAttribute("aria-pressed") === "true";
-      clearRescue();
-      setPlaying(!playing);
-      if (playing) scheduleRescue();
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncTurntable();
+    }).observe(turntable);
+    motionPreference.addEventListener("change", syncTurntable);
+    document.addEventListener("visibilitychange", syncTurntable);
+    vinylButton.addEventListener("click", () => {
+      vinylButton.setAttribute("aria-pressed", String(vinylButton.getAttribute("aria-pressed") !== "true"));
+      syncTurntable();
     });
 
     const updateLibraryControls = () => {
-      if (!albumLibrary) return;
-      const maxScroll = Math.max(0, albumLibrary.scrollWidth - albumLibrary.clientWidth);
+      const max = albumLibrary.scrollWidth - albumLibrary.clientWidth;
       previousAlbums?.toggleAttribute("disabled", albumLibrary.scrollLeft <= 2);
-      nextAlbums?.toggleAttribute("disabled", albumLibrary.scrollLeft >= maxScroll - 2);
+      nextAlbums?.toggleAttribute("disabled", albumLibrary.scrollLeft >= max - 2);
+      if (previousAlbums?.parentElement) previousAlbums.parentElement.hidden = max <= 2;
     };
-
     const scrollAlbums = (direction: -1 | 1) => {
-      if (!albumLibrary) return;
       albumLibrary.scrollBy({
-        left: direction * Math.max(220, albumLibrary.clientWidth * 0.72),
+        left: direction * Math.max(170, albumLibrary.clientWidth * .72),
         behavior: prefersReducedMotion() ? "auto" : "smooth",
       });
     };
-
     previousAlbums?.addEventListener("click", () => scrollAlbums(-1));
     nextAlbums?.addEventListener("click", () => scrollAlbums(1));
-    albumLibrary?.addEventListener("scroll", updateLibraryControls, { passive: true });
-    new ResizeObserver(updateLibraryControls).observe(albumLibrary ?? soundCard);
+    albumLibrary.addEventListener("scroll", updateLibraryControls, { passive: true });
+    new ResizeObserver(() => requestAnimationFrame(updateLibraryControls)).observe(albumLibrary);
     updateLibraryControls();
+
+    let exchange: Animation | undefined;
+    const changeRecord = (button: HTMLButtonElement) => {
+      exchange?.cancel();
+      disc.getAnimations().forEach(motion => motion.cancel());
+      const image = button.querySelector("img");
+      swapping = Boolean(image && visible && !prefersReducedMotion());
+      syncTurntable();
+      if (!image || !swapping) return;
+      sleeve.style.backgroundImage = `url("${image.currentSrc || image.src}")`;
+      const options = { duration: 690, easing: "cubic-bezier(.33,.04,.22,1)" };
+      disc.animate([
+        { scale: ".87", translate: "-16% 0", opacity: 0 },
+        { opacity: 1, offset: .24 },
+        { scale: "1", translate: "0 0", opacity: 1 },
+      ], options);
+      exchange = sleeve.animate([
+        { opacity: 0, transform: "translateX(-22%) rotate(-7deg) scale(.92)" },
+        { opacity: 1, transform: "translateX(-16%) rotate(-5deg) scale(.95)", offset: .18 },
+        { opacity: 1, transform: "translateX(-46%) rotate(-8deg) scale(.96)", offset: .48 },
+        { opacity: 0, transform: "translateX(-90%) rotate(-14deg) scale(.88)" },
+      ], options);
+      exchange.onfinish = () => {
+        swapping = false;
+        syncTurntable();
+      };
+    };
 
     albumButtons.forEach((button) => {
       button.addEventListener("click", () => {
         const key = button.dataset.album;
-        if (!key) return;
-        const currentRun = ++albumRun;
+        if (!key || key === soundCard.dataset.albumTheme) return;
         setPressedState(albumButtons, button);
         soundCard.dataset.albumTheme = key;
         if (vinylMonogram) vinylMonogram.textContent = button.dataset.albumMonogram ?? "FD";
-
         panels.forEach((panel) => {
           const active = panel.dataset.albumDetail === key;
           panel.getAnimations().forEach((animation) => animation.cancel());
           panel.classList.toggle("is-active", active);
-          panel.toggleAttribute("hidden", !active);
+          panel.hidden = !active;
           if (active && !prefersReducedMotion()) {
             panel.animate(
-              [
-                { opacity: 0.25, transform: "translate3d(0, 0.4rem, 0)" },
-                { opacity: 1, transform: "translate3d(0, 0, 0)" },
-              ],
-              { duration: 260, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+              [{ opacity: .25, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)" }],
+              { duration: 280, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
             );
           }
         });
-        if (currentRun !== albumRun) return;
-        clearRescue();
-        setPlaying(true);
-        button.scrollIntoView({
-          behavior: prefersReducedMotion() ? "auto" : "smooth",
-          block: "nearest",
-          inline: "center",
-        });
+        changeRecord(button);
+        const left = button.offsetLeft - (albumLibrary.clientWidth - button.clientWidth) / 2;
+        albumLibrary.scrollTo({ left, behavior: prefersReducedMotion() ? "auto" : "smooth" });
       });
     });
   });

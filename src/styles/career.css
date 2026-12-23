@@ -1,0 +1,198 @@
+.journey {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: var(--column-gap);
+  align-items: start;
+  padding-block: clamp(4rem, 8vw, 8rem) var(--section-space);
+}
+.journey-companion {
+  position: sticky;
+  top: calc(var(--header-height) + 2.5rem);
+}
+.journey-companion h2 { max-width: 7em; }
+.time-index {
+  display: grid;
+  position: relative;
+  margin-top: clamp(2.5rem, 5vw, 5rem);
+  font-size: var(--small);
+  line-height: 1.36;
+  --interval: clamp(3.2rem, 4.65vw, 4.8rem);
+}
+.time-index::before, .time-progress {
+  content: "";
+  position: absolute;
+  inset: calc(var(--interval) / 2) auto calc(var(--interval) / 2) 5px;
+  width: 1px;
+  background: var(--line);
+}
+.time-progress { transform-origin: top; transform: scaleY(0); background: var(--accent); }
+.time-index a {
+  display: grid;
+  position: relative;
+  grid-template-columns: 11px 2.75rem 1fr;
+  align-items: center;
+  height: var(--interval);
+  gap: clamp(.85rem, 1.25vw, 1.5rem);
+  color: var(--muted);
+  transition: color .21s ease;
+}
+.time-index a::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--canvas);
+  transition: transform .3s var(--ease-out), background-color .25s ease;
+}
+.time-index a span { font-variant-numeric: tabular-nums; }
+.time-index a strong { font-weight: 570; }
+.time-index a[aria-current], .time-index a:hover { color: var(--accent); }
+.time-index a[aria-current]::before { transform: scale(1.13); border-color: var(--accent); background: var(--accent); }
+.time-index a[aria-current] strong { font-weight: 740; }
+.journey-group + .journey-group { margin-top: clamp(4rem, 9vw, 8.5rem); }
+.journey-stories, .career-entry, .entry-header > div, .journey-card { min-width: 0; }
+.portfolio .group-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 44px;
+  margin-bottom: .65rem;
+  font: 670 var(--small)/1.35 var(--font-sans);
+  letter-spacing: -.01em;
+  color: var(--accent);
+}
+.group-icon { display: grid; width: 44px; height: 44px; place-content: center; font-size: 1.35rem; }
+.career-entry { padding: clamp(1.85rem, 3.2vw, 3rem) 0; border-top: 1px solid var(--ink); }
+.career-entry + .career-entry { margin-top: clamp(1.2rem, 3.5vw, 3rem); }
+.entry-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.25rem;
+  align-items: center;
+  margin-bottom: 1.8rem;
+}
+.journey-date, .role-period, .journey-context { color: var(--muted); font-size: var(--small); font-variant-numeric: tabular-nums; }
+.journey-organization { font-size: clamp(1rem, 1.4vw, 1.27rem); font-weight: 680; line-height: 1.35; margin-top: .22em; }
+.entry-initials { color: var(--muted); font: 680 1.65rem/1 var(--font-display); }
+.entry-logo { flex: 0 0 clamp(5.5rem, 8vw, 8.8rem); }
+.entry-logo img { display: block; width: 100%; height: 3.1rem; object-fit: contain; object-position: right; mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) {
+  .entry-logo { padding: .3rem .6rem; background: #fff; border-radius: .2rem; }
+  .entry-logo img { object-position: center; }
+}
+.journey-role-progression { margin: 0; padding: 0; list-style: none; }
+.current-title { display: flex; align-items: center; gap: .75rem; }
+.current-title h4, .entry-title {
+  font: 560 clamp(2.1rem, 3.8vw, 4rem)/1.02 var(--font-display);
+  letter-spacing: -.044em;
+  transform-origin: left center;
+}
+.current-title h4 { color: var(--accent); }
+.portfolio .journey-level-up {
+  flex: 0 0 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 1.45rem;
+  transition: color .2s, background-color .2s;
+}
+.journey-level-up i { transition: transform .28s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .journey-level-up:hover { color: var(--canvas); background: var(--accent); }
+  .journey-level-up:hover i { transform: scale(1.09); }
+}
+.journey-role-progression li:first-child .role-period { display: block; margin-top: .4rem; }
+.journey-role-progression li + li {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem 1.5rem;
+  line-height: 1.45;
+}
+.journey-role-progression strong { font-weight: 640; text-wrap: balance; }
+.journey-card { margin-top: 1.65rem; }
+.journey-card-face, .thesis-card-face { width: 100%; transform-origin: center; }
+.journey-card-inner, .thesis-card-inner { position: relative; perspective: 2200px; }
+.journey-card-face[aria-hidden=true], .thesis-card-face[aria-hidden=true] {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+.journey-card, .thesis-card { scroll-margin-block: 1.5rem; }
+.journey-card-face { border-top: 1px solid var(--line-strong); padding-top: 1.65rem; }
+.journey-card:not(.has-flip) .journey-card-face { border: 0; padding-top: 0; }
+.journey-context { padding-block: .9rem; border-top: 1px solid var(--line-strong); margin-top: calc(-1.65rem - 1px); }
+.journey-description, .journey-back-intro { max-width: 60ch; }
+.journey-card-face .site-action { margin-top: 1.5rem; }
+.journey-details, .journey-back-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.65rem clamp(1.6rem, 3.4vw, 3.25rem);
+}
+.journey-card-face h5 { margin-bottom: .5rem; line-height: 1.3; font-size: 1em; font-weight: 710; letter-spacing: -.02em; }
+.journey-card-face p:not(.journey-context), .thesis-takeaway-list p {
+  font-size: clamp(.94rem, 1.08vw, 1.04rem);
+  line-height: 1.65;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.journey-card-back h4 { font-size: 1.24em; line-height: 1.25; font-weight: 680; }
+.journey-back-intro { margin-top: 1rem; }
+.journey-back-grid { margin-top: 1.35rem; }
+.journey-back-grid article { padding-top: 1rem; border-top: 1px solid var(--line); }
+@media (max-width: 67rem) and (min-width: 53.01rem) {
+  .journey { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4.5vw; }
+  .journey-companion h2 { font-size: 6vw; }
+  .time-index a { grid-template-columns: 11px 2.1rem 1fr; gap: .7rem; }
+}
+@media (max-width: 53rem) {
+  .journey { display: block; }
+  .journey-companion { position: static; margin-bottom: 2rem; }
+  .journey-companion h2 { max-width: none; font-size: clamp(2.8rem, 9vw, 5.2rem); }
+  .time-index { display: none; }
+  .career-entry { position: relative; }
+  .career-entry::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .48s var(--ease-out);
+  }
+  .career-entry.is-timeline-current::before { transform: scaleX(1); }
+}
+@media (max-width: 38rem) {
+  .entry-header { gap: .8rem; align-items: start; margin-bottom: 1.3rem; }
+  .entry-logo { flex-basis: 21vw; }
+  .entry-logo img { height: 2.35rem; }
+  .journey-date { font-size: .79rem; }
+  .current-title { gap: .55rem; }
+  .current-title h4 { font-size: min(8.45vw, 2.1rem); }
+  .journey-details, .journey-back-grid { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  .journey-card-face h5 { margin-bottom: .3rem; }
+  .journey-role-progression li + li { margin-top: 1rem; }
+  .journey-organization { overflow-wrap: anywhere; hyphens: auto; }
+}
+@media (max-height: 38rem) {
+  .journey-companion { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .time-progress { display: none; }
+}
+/* These two source logos are horizontal wordmarks centred in square files.
+   Crop only the clear space above and below, at every viewport width. */
+:is(#dertour-austria, #universitaet-passau) .entry-logo img {
+  object-position: center;
+  object-fit: cover;
+  height: auto;
+  aspect-ratio: 2.45;
+}

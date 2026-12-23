@@ -1,14 +1,11 @@
 ---
+import displayFont from "@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url";
+import bodyFont from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
 import "@fontsource-variable/cormorant-garamond/index.css";
 import "@fontsource-variable/manrope/index.css";
 import "@phosphor-icons/web/regular/style.css";
 import "../styles/global.css";
-import "../styles/refinement.css";
-import "../styles/latest.css";
-import "../styles/photographic-opening.css";
-import "../styles/camera.css";
 import "../styles/interactions.css";
-import "../styles/design-system.css";
 import type { JsonLd } from "../data/structuredData";
 
 interface Props {
@@ -23,7 +20,7 @@ interface Props {
 const {
   title = "Fabian Deragisch | Marketing, E-Commerce & Teeliebhaber",
   description =
-    "Portfolio von Fabian Deragisch: Marketing, E-Commerce und persönliche Einblicke – immer mit einer Tasse Tee in Reichweite.",
+    "Portfolio von Fabian Deragisch: E-Commerce bei DERTOUR Austria, das Studium in Passau und persönliche Einblicke in Fotografie, Musik und Tee.",
   robots = "index, follow",
   themeColor = "#f5f5f3",
   bodyClass,
@@ -41,6 +38,8 @@ const serializedStructuredData = structuredData
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    {bodyClass === "portfolio" && <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin="anonymous" />}
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
     <meta name="theme-color" content={themeColor} />

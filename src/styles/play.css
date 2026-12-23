@@ -1,0 +1,123 @@
+.cards-card, .minigame-teaser {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: var(--column-gap);
+}
+.cards-personal, .minigame-copy p { margin-block: 1.25rem 2rem; max-width: 43ch; text-wrap: pretty; }
+.cards-preview {
+  min-width: 0;
+  /* Contain the cards' shadows and previous transforms during device rotation. */
+  overflow-x: clip;
+  margin-inline: -.8rem;
+  padding-inline: .8rem;
+}
+.card-game-copy { margin-block: 1.15rem; min-height: 4.65em; color: var(--muted); font-size: var(--small); max-width: 49ch; }
+.cards-launch, .cards-action-row {
+  display: flex;
+  gap: .6rem 1.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: var(--small);
+}
+.cards-action-row { justify-content: space-between; margin-block-start: .5rem; }
+.card-table {
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  aspect-ratio: 1.8;
+}
+.portfolio .playing-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28%;
+  aspect-ratio: .705;
+  font: 670 5.7cqw/1 Georgia, "Times New Roman", serif;
+  font-variant-emoji: text;
+  letter-spacing: -.06em;
+  color: #242323;
+  background: linear-gradient(110deg, #fff, #f8f6ee);
+  border: 1px solid #d6d3cb;
+  border-radius: 2cqw;
+  box-shadow: inset 0 0 2cqw #59482408, 0 1px 3px #31241c26, 0 1cqw 2cqw -.9cqw #2b22172d;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition: box-shadow .22s ease, scale .26s var(--ease-out);
+}
+.card-suit::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  clip-path: polygon(22% 0, 100% 0, 100% 79%, 78% 79%, 78% 100%, 0 100%, 0 21%, 22% 21%);
+  border-radius: .55cqw;
+  border: 1px solid #beb6a871;
+}
+.portfolio .playing-card.is-red { color: #b83227; }
+.portfolio .playing-card.is-dragging {
+  cursor: grabbing;
+  scale: 1.04;
+  box-shadow: 0 .4cqw 1cqw #46352118, 0 2.4cqw 4cqw -1.2cqw #30201850;
+}
+.playing-card::before, .playing-card::after {
+  position: absolute;
+  text-align: center;
+  width: 24%;
+  font-size: 4.7cqw;
+  line-height: .96;
+  content: attr(data-rank) "\A" attr(data-suit) "\FE0E";
+  white-space: pre;
+  letter-spacing: -.04em;
+}
+.playing-card::before { top: 4%; left: 2.5%; }
+.playing-card::after { right: 2.5%; bottom: 4%; transform: rotate(180deg); }
+.card-suit::after { content: attr(data-suit) "\FE0E"; }
+.card-suit { display: grid; width: 100%; height: 100%; place-items: center; font-size: 15cqw; line-height: 1; }
+.card-table-hint { max-width: 29ch; line-height: 1.45; }
+.cards-action-row [aria-disabled=true] { color: var(--muted); cursor: wait; }
+.minigame-teaser {
+  position: relative;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  padding-block: clamp(2.4rem, 5vw, 4.8rem);
+  border-block: 1px solid var(--ink);
+}
+.minigame-copy p { max-width: 32ch; }
+.minigame-art { overflow: clip; background: var(--wash); }
+.minigame-preview {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640/404;
+  display: block;
+  object-fit: cover;
+  transition: transform 650ms var(--ease-out);
+}
+.minigame-play::before { content: ""; position: absolute; inset: 0; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .minigame-teaser:hover .minigame-preview { transform: scale(1.035); }
+  .minigame-teaser:hover .minigame-play i { transform: translate(3px,-3px); }
+  .playing-card:not(.is-dragging):hover { scale: 1.02; }
+}
+@media (max-width: 64rem) {
+  .cards-card { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+  .portfolio .card-game-switch button { font-size: .79rem; padding-inline: .5rem; }
+  .card-table-hint { max-width: 24ch; font-size: .8rem; }
+}
+@media (max-width: 51rem) {
+  .cards-card, .minigame-teaser { grid-template-columns: minmax(0,1fr); gap: 2rem; }
+  .cards-preview { width: min(100%, 34rem); justify-self: center; }
+  .card-game-copy { min-height: 3.35em; }
+  .cards-personal, .minigame-copy p { margin-block: 1.1rem 1.4rem; }
+}
+@media (max-width: 28rem) {
+  .card-table-hint { max-width: 51%; }
+  .cards-action-row { gap: .35rem; }
+  .card-game-copy { min-height: 4.86em; }
+}
+@media (max-width: 23rem) {
+  .portfolio .card-game-switch button { font-size: .71rem; padding-inline: .35rem; }
+}

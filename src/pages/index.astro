@@ -1,661 +1,84 @@
 ---
-import AnchorNavigator from "../components/AnchorNavigator.astro";
 import BachelorThesis from "../components/BachelorThesis.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CameraPlayground from "../components/CameraPlayground.astro";
 import GalleryTransition from "../components/GalleryTransition.astro";
 import KineticOpening from "../components/KineticOpening.astro";
+import PlayingCards from "../components/PlayingCards.astro";
+import Training from "../components/Training.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import TeaRitual from "../components/TeaRitual.astro";
 import Timeline from "../components/Timeline.astro";
 import VinylPlayer from "../components/VinylPlayer.astro";
 import { profile } from "../data/profile";
-import portrait from "../assets/portrait/fabian-deragisch.jpg";
+import "../styles/portfolio.css";
+import "../styles/personal.css";
+import "../styles/play.css";
+import "../styles/photographic-opening.css";
 import { createProfilePageSchema } from "../data/structuredData";
 import { ROUND_SECONDS } from "../games/tea-trail/level";
 
 const heroNameLines = ["Fabian", "Deragisch"];
 const siteUrl = Astro.site ?? new URL("https://fabianderagisch.com");
-const structuredData = createProfilePageSchema({
-  siteUrl,
-  portraitUrl: new URL(portrait.src, siteUrl).href,
-});
+const structuredData = createProfilePageSchema({ siteUrl });
 ---
 
-<BaseLayout {structuredData}>
+<BaseLayout {structuredData} bodyClass="portfolio" themeColor="#f7f7f4">
   <GalleryTransition />
   <SiteHeader />
-  <AnchorNavigator />
 
   <main id="inhalt">
     <section class="opening-stage" id="oben" aria-labelledby="hero-title" data-opening-stage>
       <KineticOpening />
 
       <div class="opening-shell section-shell">
-        <div class="opening-heading">
-          <h1
-            class="opening-name"
-            id="hero-title"
-            data-opening-name
-            translate="no"
-            data-no-translate
-            aria-label="Fabian Deragisch"
-          >
-            {heroNameLines.map((line, lineIndex) => (
-              <span class:list={["opening-name-line", `opening-name-line-${lineIndex + 1}`]} aria-hidden="true">
-                <span class="opening-name-base">
-                  {Array.from(line).map((letter, letterIndex) => (
-                    <span
-                      class="opening-letter"
-                      data-opening-letter
-                      style={`--letter-index: ${letterIndex}; --line-index: ${lineIndex}`}
-                    >{letter}</span>
-                  ))}
+        <h1 class="opening-name" id="hero-title" data-opening-name translate="no" aria-label={profile.name}>
+          {heroNameLines.map((line, lineIndex) => (
+            <span class="opening-name-line" aria-hidden="true">
+              {Array.from(line).map((letter, index) => (
+                <span class="opening-letter" data-opening-letter style={`--order:${index + lineIndex * 4}`}>
+                  <span>{letter}</span>
                 </span>
-                <span class="opening-name-echo" data-opening-name-echo aria-hidden="true">{line}</span>
-              </span>
-            ))}
-          </h1>
-        </div>
-
-        <div class="opening-info">
-          <p class="opening-statement">{profile.statement}</p>
-        </div>
-
-        <a class="opening-scroll" href="#beruf" aria-label="Weiter zur Berufserfahrung">
-          <span>Weiter</span>
-          <i class="ph ph-arrow-down" aria-hidden="true"></i>
+              ))}
+            </span>
+          ))}
+        </h1>
+        <a class="opening-scroll" href="#beruf">
+          <i class="ph ph-arrow-down" aria-hidden="true"></i>Werdegang
         </a>
       </div>
     </section>
 
     <Timeline />
-
     <BachelorThesis />
 
-    <section class="chapter-transition" id="kapitelwechsel" data-chapter-transition aria-labelledby="chapter-transition-title">
-      <div class="chapter-transition-stage">
-        <div class="chapter-transition-panel chapter-transition-professional" aria-hidden="true"></div>
-        <div class="chapter-transition-panel chapter-transition-personal" aria-hidden="true"></div>
-
-        <div class="chapter-tides" aria-hidden="true">
-          <span class="chapter-tide chapter-tide-bridge"></span>
-          <span class="chapter-tide chapter-tide-personal"></span>
-        </div>
-
-        <div class="chapter-orbits" aria-hidden="true">
-          <span><i class="ph ph-leaf"></i></span>
-          <span><i class="ph ph-vinyl-record"></i></span>
-          <span><i class="ph ph-camera"></i></span>
-        </div>
-
-        <div class="chapter-transition-center section-shell">
-          <h2 id="chapter-transition-title"><span>Abseits der</span><span>Arbeit.</span></h2>
-          <p class="chapter-transition-copy">Interessen, Empfehlungen und kleine Dinge zum Ausprobieren.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="personal-section" id="persoenlich" aria-label="Abseits der Arbeit">
-      <div class="interest-marquee" aria-label="Persönliche Interessen">
-        <div class="interest-track">
-          <div class="interest-row">
-            <span><i class="ph ph-leaf"></i>Grüner Tee</span>
-            <span><i class="ph ph-barbell"></i>Training</span>
-            <span><i class="ph ph-vinyl-record"></i>Vinyl</span>
-            <span><i class="ph ph-cards-three"></i>Spielkarten</span>
-            <span><i class="ph ph-camera"></i>Fotografie</span>
-            <span><i class="ph ph-leaf"></i>Sencha</span>
-            <span><i class="ph ph-vinyl-record"></i>IGOR</span>
-            <span><i class="ph ph-camera"></i>Fujifilm</span>
-            <span><i class="ph ph-poker-chip"></i>Poker</span>
-            <span><i class="ph ph-cards"></i>Arschloch</span>
-          </div>
-          <div class="interest-row" aria-hidden="true">
-            <span><i class="ph ph-leaf"></i>Grüner Tee</span>
-            <span><i class="ph ph-barbell"></i>Training</span>
-            <span><i class="ph ph-vinyl-record"></i>Vinyl</span>
-            <span><i class="ph ph-cards-three"></i>Spielkarten</span>
-            <span><i class="ph ph-camera"></i>Fotografie</span>
-            <span><i class="ph ph-leaf"></i>Sencha</span>
-            <span><i class="ph ph-vinyl-record"></i>IGOR</span>
-            <span><i class="ph ph-camera"></i>Fujifilm</span>
-            <span><i class="ph ph-poker-chip"></i>Poker</span>
-            <span><i class="ph ph-cards"></i>Arschloch</span>
-          </div>
-        </div>
-      </div>
+    <section class="personal-section" aria-label="Abseits der Arbeit">
+      <CameraPlayground />
 
       <div class="section-shell personal-grid">
-        <CameraPlayground />
-
         <TeaRitual />
 
-        <article class="play-card training-card" id="training" data-reveal="right">
-          <div class="play-card-heading">
-            <span class="play-icon"><i class="ph ph-barbell" aria-hidden="true"></i></span>
-            <h3>Training</h3>
-          </div>
-          <p class="training-personal">Motivation ist nicht jeden Tag da. Hingehen und anfangen funktioniert meistens trotzdem.</p>
-          <button class="training-set" type="button" data-training-move data-training-stage="0" aria-label="Nächsten Trainingssatz starten">
-            <span class="training-lift-zone" aria-hidden="true">
-              <span class="training-rack">
-                <span class="training-bar"></span>
-                <span class="training-plate training-plate-one"></span>
-                <span class="training-plate training-plate-two"></span>
-                <span class="training-plate training-plate-three"></span>
-                <span class="training-plate training-plate-four"></span>
-              </span>
-              <span class="training-floor-shadow"></span>
-              <span class="training-energy">
-                <i></i><i></i><i></i>
-              </span>
-            </span>
-            <span class="training-set-meta">
-              <strong data-training-set-label>Aufwärmen</strong>
-              <span data-training-set-counter>0 von 3</span>
-            </span>
-            <i class="ph ph-arrow-right" aria-hidden="true"></i>
-          </button>
-          <p class="sr-only" aria-live="polite" data-training-move-status>Noch kein Satz gestartet.</p>
-          <details class="training-insight">
-            <summary><i class="ph ph-info" aria-hidden="true"></i><span>Warum Krafttraining?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-            <div class="training-insight-body">
-              <p class="fact-kicker" data-training-kicker>Knochen</p>
-              <p class="training-fact" aria-live="polite" data-training-copy>
-                Widerstand setzt nicht nur an den Muskeln, sondern auch an den Knochen einen Trainingsreiz.
-              </p>
-              <div class="fact-switch content-choice" role="group" aria-label="Trainingsfakt auswählen">
-                <button class="is-selected" type="button" data-training-fact="bone" aria-pressed="true">Knochen</button>
-                <button type="button" data-training-fact="neural" aria-pressed="false">Nerven</button>
-                <button type="button" data-training-fact="rhythm" aria-pressed="false">Rhythmus</button>
-              </div>
-            </div>
-          </details>
-        </article>
+        <Training />
 
         <VinylPlayer />
 
-        <article class="play-card cards-card" id="spielkarten" data-reveal="scale">
-          <div class="cards-heading">
-            <div>
-              <h3 data-card-game-title>Durak</h3>
-            </div>
-          </div>
-          <p class="cards-personal">Bei einer Runde Karten bin ich fast immer dabei. Am liebsten Durak, Neunerln oder Poker.</p>
-          <p class="card-game-copy" aria-live="polite" data-card-game-copy>Angreifen, verteidigen, Trumpf im Blick behalten. Verloren hat, wer am Ende noch Karten hält.</p>
-          <div class="card-game-switch content-choice" role="group" aria-label="Kartenspiel auswählen">
-            <button class="is-selected" type="button" data-card-game="durak" aria-pressed="true">Durak</button>
-            <button type="button" data-card-game="arschloch" aria-pressed="false">Arschloch</button>
-            <button type="button" data-card-game="neunern" aria-pressed="false">Neunerln</button>
-            <button type="button" data-card-game="poker" aria-pressed="false">Poker</button>
-          </div>
-          <div class="cards-launch">
-            <span class="cards-launch-copy">
-              <span class="cards-launch-icon"><i class="ph ph-cards-three" aria-hidden="true"></i></span>
-              <span><strong>Eine echte Runde starten</strong><small>Gegen taktische Bots · ohne Anmeldung</small></span>
-            </span>
-            <a class="play-card-action cards-play-link site-action" href="/kartenspiele/?spiel=durak" target="_blank" rel="noopener" aria-label="Durak spielen (neuer Tab)" data-play-cards><span data-play-label>Durak starten</span> <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
-          </div>
-          <div class="card-table" data-card-table aria-label="Bewegliche Spielkarten">
-            <span class="card-table-hint" aria-hidden="true"><i class="ph ph-hand-grabbing"></i> Karten anfassen und verschieben</span>
-            <button class="playing-card is-red" type="button" data-table-card data-rank="Q" data-suit="♥" aria-label="Dame Herz bewegen">
-              <span class="card-corner"><strong>Q</strong><i>♥</i></span><span class="card-suit">♥</span>
-            </button>
-            <button class="playing-card" type="button" data-table-card data-rank="A" data-suit="♣" aria-label="Ass Kreuz bewegen">
-              <span class="card-corner"><strong>A</strong><i>♣</i></span><span class="card-suit">♣</span>
-            </button>
-            <button class="playing-card is-red" type="button" data-table-card data-rank="10" data-suit="♦" aria-label="Zehn Karo bewegen">
-              <span class="card-corner"><strong>10</strong><i>♦</i></span><span class="card-suit">♦</span>
-            </button>
-            <button class="playing-card" type="button" data-table-card data-rank="K" data-suit="♠" aria-label="König Pik bewegen">
-              <span class="card-corner"><strong>K</strong><i>♠</i></span><span class="card-suit">♠</span>
-            </button>
-            <button class="playing-card is-red" type="button" data-table-card data-rank="9" data-suit="♥" aria-label="Neun Herz bewegen">
-              <span class="card-corner"><strong>9</strong><i>♥</i></span><span class="card-suit">♥</span>
-            </button>
-          </div>
-          <div class="cards-action-row">
-            <span class="cards-preview-label">Spielvorschau</span>
-            <button class="play-card-action site-action site-action-secondary" type="button" data-draw-card>
-              Neu mischen <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>
-            </button>
-            <p class="sr-only" aria-live="polite" data-card-status>Die Karten können bewegt oder neu gemischt werden.</p>
-          </div>
-        </article>
+        <PlayingCards />
       </div>
 
       <section class="minigame-teaser section-shell" id="tea-trail" aria-labelledby="minigame-title">
-        <img class="minigame-preview" src="/tea-trail/teaser.webp" alt="Mit einer Tasse Tee durch mein kleines Gartenatelier: der Start von Tea Trail." width="640" height="404" loading="lazy" decoding="async" />
+        <picture class="minigame-art">
+          <source media="(min-width: 41rem), (min-width: 23rem) and (min-resolution: 2dppx)" srcset="/tea-trail/atelier-preview.webp" />
+          <img class="minigame-preview" src="/tea-trail/teaser.webp" alt="Mit einer Tasse Tee durch mein kleines Gartenatelier: der Start von Tea Trail." width="640" height="404" loading="lazy" decoding="async" />
+        </picture>
         <div class="minigame-copy">
           <h3 id="minigame-title">Kleines Minigame.<br />Kurz abschalten.</h3>
           <p>{ROUND_SECONDS} Sekunden, eine Tasse Tee und ein paar kleine Umwege.</p>
+          <a class="minigame-play site-action" href="/tea-trail/" data-astro-prefetch="false">Tea Trail spielen<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
         </div>
-        <a class="minigame-play site-action" href="/tea-trail/" data-astro-prefetch="false">Tea Trail spielen<i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
       </section>
     </section>
   </main>
 
   <SiteFooter />
 </BaseLayout>
-
-<script>
-  import { animateContentSwap, prefersReducedMotion, setPressedState } from "../scripts/motion";
-
-  const revealItems = document.querySelectorAll<HTMLElement>("[data-reveal]");
-  const revealMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  if ("IntersectionObserver" in window && !revealMotion.matches) {
-    try {
-      const revealObserver = new IntersectionObserver(
-        (entries, observer) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          });
-        },
-        { threshold: 0.12, rootMargin: "0px 0px -8%" },
-      );
-      document.documentElement.classList.add("motion-ready");
-      revealItems.forEach((item) => revealObserver.observe(item));
-    } catch {
-      document.documentElement.classList.remove("motion-ready");
-      revealItems.forEach((item) => item.classList.add("is-visible"));
-    }
-  } else {
-    revealItems.forEach((item) => item.classList.add("is-visible"));
-  }
-
-  const chapterTransition = document.querySelector<HTMLElement>("[data-chapter-transition]");
-  if (chapterTransition) {
-    const chapterStage = chapterTransition.querySelector<HTMLElement>(".chapter-transition-stage");
-    const transitionHeader = document.querySelector<HTMLElement>("[data-site-header]");
-
-    const setChapterState = (opened: boolean) => {
-      chapterStage?.classList.toggle("is-personal-open", opened);
-      transitionHeader?.setAttribute("data-section-mode", opened ? "personal" : "professional");
-      if (opened && transitionHeader) {
-        transitionHeader.querySelectorAll<HTMLAnchorElement>('nav a[href^="#"]').forEach((link) => {
-          if (link.hash === "#persoenlich") link.setAttribute("aria-current", "location");
-          else link.removeAttribute("aria-current");
-        });
-      }
-    };
-
-    if ("IntersectionObserver" in window) {
-      const chapterObserver = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setChapterState(true);
-          else if (entry.boundingClientRect.top > 0) setChapterState(false);
-        },
-        { rootMargin: "-18% 0px -22%", threshold: 0.18 },
-      );
-      chapterObserver.observe(chapterTransition);
-    } else {
-      setChapterState(false);
-    }
-  }
-
-  const storyCards = document.querySelectorAll<HTMLElement>("[data-story-card]");
-  const companion = document.querySelector<HTMLElement>("[data-journey-companion]");
-  const companionKind = companion?.querySelector<HTMLElement>("[data-companion-kind]");
-  const companionPeriod = companion?.querySelector<HTMLElement>("[data-companion-period]");
-  const companionTitle = companion?.querySelector<HTMLElement>("[data-companion-title]");
-  const companionTitleMain = companion?.querySelector<HTMLElement>("[data-companion-title-main]");
-  const companionTitleDetail = companion?.querySelector<HTMLElement>("[data-companion-title-detail]");
-
-  if ("IntersectionObserver" in window && companion) {
-    const storyObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          storyCards.forEach((card) => card.classList.toggle("is-active", card === entry.target));
-          const card = entry.target as HTMLElement;
-          animateContentSwap(
-            [companionKind, companionPeriod, companionTitle],
-            () => {
-              if (companionKind) companionKind.textContent = card.dataset.storyKind ?? "Laufbahn";
-              if (companionPeriod) companionPeriod.textContent = card.dataset.storyPeriod ?? "";
-              if (companionTitleMain) companionTitleMain.textContent = card.dataset.storyCompanionTitle ?? card.dataset.storyTitle ?? "";
-              if (companionTitleDetail) {
-                companionTitleDetail.textContent = card.dataset.storyCompanionDetail ?? "";
-                companionTitleDetail.hidden = !card.dataset.storyCompanionDetail;
-              }
-              companion.dataset.mode = card.dataset.storyKind === "Studium" ? "study" : "work";
-            },
-            { duration: 180, offset: 3, stagger: 0 },
-          );
-        });
-      },
-      { rootMargin: "-28% 0px -52%", threshold: 0 },
-    );
-    storyCards.forEach((card) => storyObserver.observe(card));
-  }
-
-  const trainingFacts = {
-    bone: {
-      kicker: "Knochen",
-      copy: "Widerstand setzt nicht nur an den Muskeln, sondern auch an den Knochen einen Trainingsreiz.",
-      icon: "ph-bone",
-    },
-    neural: {
-      kicker: "Nervensystem",
-      copy: "Kraft ist auch Koordination: Das Nervensystem lernt, Muskeln gezielter anzusteuern.",
-      icon: "ph-brain",
-    },
-    rhythm: {
-      kicker: "Rhythmus",
-      copy: "Zwei Krafttrainingseinheiten pro Woche gelten als sinnvolle gesundheitliche Orientierung.",
-      icon: "ph-calendar-check",
-    },
-  } as const;
-  const trainingButtons = document.querySelectorAll<HTMLButtonElement>("[data-training-fact]");
-  const trainingKicker = document.querySelector<HTMLElement>("[data-training-kicker]");
-  const trainingCopy = document.querySelector<HTMLElement>("[data-training-copy]");
-  trainingButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const key = button.dataset.trainingFact as keyof typeof trainingFacts;
-      const fact = trainingFacts[key];
-      if (!fact) return;
-      setPressedState(trainingButtons, button);
-      animateContentSwap([trainingKicker, trainingCopy], () => {
-        if (trainingKicker) trainingKicker.textContent = fact.kicker;
-        if (trainingCopy) trainingCopy.textContent = fact.copy;
-      });
-    });
-  });
-
-  const trainingMove = document.querySelector<HTMLButtonElement>("[data-training-move]");
-  const trainingMoveStatus = document.querySelector<HTMLElement>("[data-training-move-status]");
-  const trainingSetLabel = document.querySelector<HTMLElement>("[data-training-set-label]");
-  const trainingSetCounter = document.querySelector<HTMLElement>("[data-training-set-counter]");
-  const trainingRack = trainingMove?.querySelector<HTMLElement>(".training-rack");
-  const trainingEnergy = Array.from(trainingMove?.querySelectorAll<HTMLElement>(".training-energy i") ?? []);
-  const trainingSteps = [
-    { label: "Aufwärmen", counter: "1 von 3", status: "Erster Satz abgeschlossen." },
-    { label: "Arbeitssatz", counter: "2 von 3", status: "Zweiter Satz abgeschlossen." },
-    { label: "Letzter Satz", counter: "3 von 3", status: "Dritter Satz abgeschlossen." },
-    { label: "Aufwärmen", counter: "0 von 3", status: "Sätze zurückgesetzt." },
-  ];
-  let trainingStep = 0;
-  trainingMove?.addEventListener("click", () => {
-    const step = trainingSteps[trainingStep % trainingSteps.length];
-    const stage = (trainingStep % trainingSteps.length) + 1;
-    if (!prefersReducedMotion()) {
-      trainingRack?.getAnimations().forEach((animation) => animation.cancel());
-      trainingRack?.animate(
-        [
-          { transform: "translate3d(0, 0, 0) rotate(0deg)" },
-          { transform: "translate3d(0, 0.35rem, 0) rotate(-0.8deg)", offset: 0.16 },
-          { transform: `translate3d(0, ${stage === 3 ? "-1.65rem" : "-1.25rem"}, 0) rotate(0.65deg)`, offset: 0.56 },
-          { transform: "translate3d(0, -0.15rem, 0) rotate(-0.25deg)", offset: 0.84 },
-          { transform: "translate3d(0, 0, 0) rotate(0deg)" },
-        ],
-        { duration: 720, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
-      );
-      trainingEnergy.forEach((line, index) => {
-        line.getAnimations().forEach((animation) => animation.cancel());
-        line.animate(
-          [
-            { opacity: 0, transform: "translate3d(0, 0.8rem, 0) scaleY(0.35)" },
-            { opacity: 0.72, transform: "translate3d(0, -0.15rem, 0) scaleY(1)", offset: 0.42 },
-            { opacity: 0, transform: "translate3d(0, -1rem, 0) scaleY(0.5)" },
-          ],
-          { duration: 520, delay: 90 + index * 55, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-        );
-      });
-    }
-    trainingMove.dataset.trainingStage = String(stage === 4 ? 0 : stage);
-    animateContentSwap(
-      [trainingSetLabel, trainingSetCounter],
-      () => {
-        if (trainingSetLabel) trainingSetLabel.textContent = step.label;
-        if (trainingSetCounter) trainingSetCounter.textContent = step.counter;
-        if (trainingMoveStatus) trainingMoveStatus.textContent = step.status;
-      },
-      { duration: 300, offset: 4, stagger: 18 },
-    );
-    trainingStep += 1;
-  });
-
-  const cardGames = {
-    durak: ["Durak", "Angreifen, verteidigen, Trumpf im Blick behalten. Verloren hat, wer am Ende noch Karten hält."],
-    arschloch: ["Arschloch", "Einzelkarten, Paare oder Drillinge überbieten. Wer zuerst alle Karten loswird, gewinnt."],
-    neunern: ["Neunerln", "7 zieht zwei, 8 setzt aus, 9 wünscht eine Farbe. Gleiche Farbe oder gleicher Wert – und die Hand zuerst leeren."],
-    poker: ["Poker", "Wahrscheinlichkeit, Timing und die Frage, was die anderen aus wenigen Informationen machen."],
-  } as const;
-  const cardGameButtons = document.querySelectorAll<HTMLButtonElement>("[data-card-game]");
-  const cardGameTitle = document.querySelector<HTMLElement>("[data-card-game-title]");
-  const cardGameCopy = document.querySelector<HTMLElement>("[data-card-game-copy]");
-  cardGameButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const key = button.dataset.cardGame as keyof typeof cardGames;
-      const game = cardGames[key];
-      if (!game) return;
-      setPressedState(cardGameButtons, button);
-      const playLink = document.querySelector<HTMLAnchorElement>("[data-play-cards]");
-      if (playLink) {
-        playLink.href = `/kartenspiele/?spiel=${key}`;
-        playLink.setAttribute("aria-label", `${game[0]} spielen (neuer Tab)`);
-        const playLabel = playLink.querySelector<HTMLElement>("[data-play-label]");
-        if (playLabel) playLabel.textContent = `${game[0]} starten`;
-      }
-      animateContentSwap([cardGameTitle, cardGameCopy], () => {
-        if (cardGameTitle) cardGameTitle.textContent = game[0];
-        if (cardGameCopy) cardGameCopy.textContent = game[1];
-      });
-    });
-  });
-
-  const drawButton = document.querySelector<HTMLButtonElement>("[data-draw-card]");
-  const cardTable = document.querySelector<HTMLElement>("[data-card-table]");
-  const tableCards = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-table-card]"));
-  const cardStatus = document.querySelector<HTMLElement>("[data-card-status]");
-  const tableLayout = [
-    { x: 0.02, y: 0.28, rotation: -13 },
-    { x: 0.24, y: 0.06, rotation: -6 },
-    { x: 0.48, y: 0.24, rotation: 3 },
-    { x: 0.71, y: 0.02, rotation: 9 },
-    { x: 0.94, y: 0.2, rotation: 15 },
-  ];
-  const deck = [
-    ["A", "♠"], ["K", "♣"], ["Q", "♥"], ["J", "♦"], ["10", "♠"],
-    ["9", "♥"], ["8", "♣"], ["7", "♦"], ["A", "♥"], ["K", "♠"],
-    ["Q", "♣"], ["J", "♥"], ["10", "♦"],
-  ] as const;
-  const suitNames: Record<string, string> = { "♠": "Pik", "♣": "Kreuz", "♥": "Herz", "♦": "Karo" };
-  let cardLayer = 10;
-  let shuffleRun = 0;
-  let isShuffling = false;
-
-  const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
-  const cardTransform = (x: number, y: number, rotation: number) =>
-    `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg)`;
-
-  const setCardPosition = (card: HTMLButtonElement, x: number, y: number, rotation: number) => {
-    card.dataset.cardX = String(x);
-    card.dataset.cardY = String(y);
-    card.dataset.cardRotation = String(rotation);
-    card.style.transform = cardTransform(x, y, rotation);
-  };
-
-  const getTablePositions = () => {
-    if (!cardTable || !tableCards.length) return [];
-    const cardWidth = tableCards[0]?.offsetWidth ?? 0;
-    const cardHeight = tableCards[0]?.offsetHeight ?? 0;
-    const availableX = Math.max(0, cardTable.clientWidth - cardWidth);
-    const availableY = Math.max(0, cardTable.clientHeight - cardHeight);
-    return tableLayout.map((position) => ({
-      x: position.x * availableX,
-      y: position.y * availableY,
-      rotation: position.rotation,
-    }));
-  };
-
-  const layoutTableCards = () => {
-    if (isShuffling) return;
-    const positions = getTablePositions();
-    tableCards.forEach((card, index) => {
-      const position = positions[index];
-      if (position) setCardPosition(card, position.x, position.y, position.rotation);
-    });
-  };
-
-  const updateCardFace = (card: HTMLButtonElement, rank: string, suit: string) => {
-    const cornerRank = card.querySelector<HTMLElement>(".card-corner strong");
-    const cornerSuit = card.querySelector<HTMLElement>(".card-corner i");
-    const centerSuit = card.querySelector<HTMLElement>(".card-suit");
-    if (cornerRank) cornerRank.textContent = rank;
-    if (cornerSuit) cornerSuit.textContent = suit;
-    if (centerSuit) centerSuit.textContent = suit;
-    card.classList.toggle("is-red", suit === "♥" || suit === "♦");
-    card.setAttribute("aria-label", `${rank} ${suitNames[suit] ?? suit} bewegen`);
-  };
-
-  tableCards.forEach((card) => {
-    let pointerId: number | null = null;
-    let startX = 0;
-    let startY = 0;
-    let originX = 0;
-    let originY = 0;
-    let velocityX = 0;
-    let velocityY = 0;
-    let lastX = 0;
-    let lastY = 0;
-    let lastTime = 0;
-
-    card.addEventListener("pointerdown", (event) => {
-      if (isShuffling || pointerId !== null || (event.pointerType === "mouse" && event.button !== 0)) return;
-      pointerId = event.pointerId;
-      startX = lastX = event.clientX;
-      startY = lastY = event.clientY;
-      lastTime = performance.now();
-      originX = Number(card.dataset.cardX ?? 0);
-      originY = Number(card.dataset.cardY ?? 0);
-      cardLayer += 1;
-      card.style.zIndex = String(cardLayer);
-      card.classList.add("is-dragging");
-      card.setPointerCapture(event.pointerId);
-    });
-
-    card.addEventListener("pointermove", (event) => {
-      if (event.pointerId !== pointerId || !cardTable) return;
-      const now = performance.now();
-      const elapsed = Math.max(1, now - lastTime);
-      velocityX = (event.clientX - lastX) / elapsed;
-      velocityY = (event.clientY - lastY) / elapsed;
-      lastX = event.clientX;
-      lastY = event.clientY;
-      lastTime = now;
-      const maxX = Math.max(0, cardTable.clientWidth - card.offsetWidth);
-      const maxY = Math.max(0, cardTable.clientHeight - card.offsetHeight);
-      const x = clamp(originX + event.clientX - startX, -10, maxX + 10);
-      const y = clamp(originY + event.clientY - startY, -10, maxY + 10);
-      const rotation = Number(card.dataset.cardRotation ?? 0) + clamp((event.clientX - startX) * 0.035, -7, 7);
-      card.style.transform = cardTransform(x, y, rotation);
-      card.dataset.cardX = String(x);
-      card.dataset.cardY = String(y);
-    });
-
-    const finishDrag = (event: PointerEvent, useMomentum: boolean) => {
-      if (event.pointerId !== pointerId || !cardTable) return;
-      const maxX = Math.max(0, cardTable.clientWidth - card.offsetWidth);
-      const maxY = Math.max(0, cardTable.clientHeight - card.offsetHeight);
-      const currentX = Number(card.dataset.cardX ?? 0);
-      const currentY = Number(card.dataset.cardY ?? 0);
-      const rotation = Number(card.dataset.cardRotation ?? 0);
-      const targetX = clamp(currentX + (useMomentum ? velocityX * 72 : 0), -8, maxX + 8);
-      const targetY = clamp(currentY + (useMomentum ? velocityY * 72 : 0), -8, maxY + 8);
-      const targetRotation = rotation + (useMomentum ? clamp(velocityX * 4, -5, 5) : 0);
-      const from = card.style.transform;
-      setCardPosition(card, targetX, targetY, targetRotation);
-      card.classList.remove("is-dragging");
-      if (!prefersReducedMotion()) {
-        card.animate(
-          [{ transform: from }, { transform: card.style.transform }],
-        { duration: 560, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
-        );
-      }
-      pointerId = null;
-    };
-
-    card.addEventListener("pointerup", (event) => finishDrag(event, true));
-    card.addEventListener("pointercancel", (event) => finishDrag(event, false));
-    card.addEventListener("keydown", (event) => {
-      const directions: Record<string, [number, number]> = {
-        ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10],
-      };
-      const direction = directions[event.key];
-      if (!direction || !cardTable) return;
-      event.preventDefault();
-      const maxX = Math.max(0, cardTable.clientWidth - card.offsetWidth);
-      const maxY = Math.max(0, cardTable.clientHeight - card.offsetHeight);
-      setCardPosition(
-        card,
-        clamp(Number(card.dataset.cardX ?? 0) + direction[0], 0, maxX),
-        clamp(Number(card.dataset.cardY ?? 0) + direction[1], 0, maxY),
-        Number(card.dataset.cardRotation ?? 0),
-      );
-    });
-  });
-
-  drawButton?.addEventListener("click", async () => {
-    if (!cardTable || isShuffling) return;
-    const currentRun = ++shuffleRun;
-    isShuffling = true;
-    drawButton.disabled = true;
-    const positions = getTablePositions();
-    const centerX = Math.max(0, (cardTable.clientWidth - (tableCards[0]?.offsetWidth ?? 0)) / 2);
-    const centerY = Math.max(0, (cardTable.clientHeight - (tableCards[0]?.offsetHeight ?? 0)) / 2);
-    const centerTransform = cardTransform(centerX, centerY, 0);
-    const shuffledDeck = [...deck];
-    for (let index = shuffledDeck.length - 1; index > 0; index -= 1) {
-      const swapIndex = Math.floor(Math.random() * (index + 1));
-      [shuffledDeck[index], shuffledDeck[swapIndex]] = [shuffledDeck[swapIndex], shuffledDeck[index]];
-    }
-
-    if (!prefersReducedMotion()) {
-      const gather = tableCards.map((card, index) => card.animate(
-        [{ transform: card.style.transform }, { transform: centerTransform }],
-        { duration: 260, delay: index * 28, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" },
-      ));
-      await Promise.allSettled(gather.map((animation) => animation.finished));
-    }
-    if (currentRun !== shuffleRun) return;
-
-    tableCards.forEach((card, index) => {
-      const [rank, suit] = shuffledDeck[index];
-      updateCardFace(card, rank, suit);
-      setCardPosition(card, centerX, centerY, 0);
-      card.style.zIndex = String(index + 1);
-    });
-
-    if (!prefersReducedMotion()) {
-      const deal = tableCards.map((card, index) => {
-        const position = positions[index];
-        const destination = position ? cardTransform(position.x, position.y, position.rotation) : centerTransform;
-        return card.animate(
-          [{ transform: centerTransform }, { transform: destination }],
-          { duration: 420, delay: index * 38, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" },
-        );
-      });
-      await Promise.allSettled(deal.map((animation) => animation.finished));
-    }
-
-    tableCards.forEach((card, index) => {
-      const position = positions[index];
-      if (position) setCardPosition(card, position.x, position.y, position.rotation);
-      card.getAnimations().forEach((animation) => animation.cancel());
-    });
-    if (cardStatus) cardStatus.textContent = "Karten neu gemischt.";
-    drawButton.disabled = false;
-    isShuffling = false;
-  });
-
-  if (cardTable && tableCards.length) {
-    requestAnimationFrame(layoutTableCards);
-    new ResizeObserver(layoutTableCards).observe(cardTable);
-  }
-</script>

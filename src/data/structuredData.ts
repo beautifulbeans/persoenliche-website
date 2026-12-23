@@ -4,7 +4,6 @@ export type JsonLd = Record<string, unknown>;
 
 type SiteSchemaOptions = {
   siteUrl: URL;
-  portraitUrl: string;
 };
 
 type GalleryImage = {
@@ -23,7 +22,7 @@ const personReference = (siteUrl: URL) => ({
   "@id": absoluteUrl(profilePath, siteUrl),
 });
 
-export const createProfilePageSchema = ({ siteUrl, portraitUrl }: SiteSchemaOptions): JsonLd => ({
+export const createProfilePageSchema = ({ siteUrl }: SiteSchemaOptions): JsonLd => ({
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   "@id": absoluteUrl(pagePath, siteUrl),
@@ -31,7 +30,7 @@ export const createProfilePageSchema = ({ siteUrl, portraitUrl }: SiteSchemaOpti
   name: "Fabian Deragisch | Marketing, E-Commerce & Teeliebhaber",
   description: profile.statement,
   inLanguage: "de-AT",
-  dateModified: "2026-10-05",
+  dateModified: "2026-12-23",
   isPartOf: {
     "@type": "WebSite",
     "@id": absoluteUrl("/#website", siteUrl),
@@ -48,7 +47,6 @@ export const createProfilePageSchema = ({ siteUrl, portraitUrl }: SiteSchemaOpti
     mainEntityOfPage: {
       "@id": absoluteUrl(pagePath, siteUrl),
     },
-    image: portraitUrl,
     description: `${profile.role} bei ${profile.currentOrganization}. ${profile.statement}`,
     jobTitle: profile.role,
     worksFor: {
@@ -88,6 +86,7 @@ export const createProfilePageSchema = ({ siteUrl, portraitUrl }: SiteSchemaOpti
       "E-Commerce",
       "Suchmaschinenoptimierung (SEO)",
       "Website-Content",
+      "ChatGPT Ads",
       "E-Mail-Marketing",
       "CRM",
       "Fotografie",

@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
+import "../styles/camera.css";
 import PhotoPlaceholder from "./PhotoPlaceholder.astro";
 import { photographyCopy, photographyPlaceholders } from "../data/photography";
 
@@ -56,7 +57,30 @@ const frameCount = shots.length + 1;
 const galleryPhotoCount = importedPhotos.length;
 ---
 
-<article class="play-card camera-card" id="fotografie" data-reveal="up">
+<div class="chapter-transition" id="kapitelwechsel" data-chapter-transition>
+  <div id="persoenlich" class="chapter-run">
+    <div class="chapter-transition-stage">
+      {shots[0].src && (
+        <div class="chapter-exposure" aria-hidden="true">
+          <Image
+            src={shots[0].src}
+            alt=""
+            widths={[640, 960, 1440, 1920, 2400]}
+            sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      )}
+      <svg class="chapter-thread" viewBox="0 0 1000 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M-20 46 C80 48 170 112 290 90 S546 -13 760 15 S903 61 1020 49" stroke="currentColor" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+      </svg>
+      <h2 class="chapter-title" id="chapter-transition-title"><span>Abseits der</span> <span>Arbeit.</span></h2>
+    </div>
+  </div>
+</div>
+
+<article class="section-shell camera-card" id="fotografie">
   <div
     class="camera-viewer"
     data-camera-viewer
@@ -65,7 +89,7 @@ const galleryPhotoCount = importedPhotos.length;
   >
     <div class="camera-screen-top" aria-hidden="true">
       <span>Fujifilm X-T30 III</span>
-      <span>ISO 400 · F2.8 · 1/250</span>
+      <span data-camera-file-name>{shots[0]?.fileName}</span>
     </div>
     <div class="camera-display">
       <div class="camera-frames">
@@ -77,9 +101,9 @@ const galleryPhotoCount = importedPhotos.length;
                 src={shot.src}
                 alt={shot.alt}
                 draggable="false"
-                widths={[640, 960, 1440]}
-                sizes="(max-width: 48rem) calc(100vw - 3rem), 58vw"
-                loading={index === 0 ? "eager" : "lazy"}
+                widths={index === 0 ? [640, 960, 1440, 1920, 2400] : [640, 960, 1440]}
+                sizes={index === 0 ? "(max-aspect-ratio: 3/2) 150vh, 100vw" : "(max-width: 56rem) 90vw, 55vw"}
+                loading="lazy"
               />
               <figcaption class="sr-only">
                 <span>{shot.title}</span>
@@ -98,7 +122,6 @@ const galleryPhotoCount = importedPhotos.length;
         <a
           class="camera-shot camera-gallery-slide"
           href="/galerie/"
-          aria-label={`Alle ${galleryPhotoCount} Fotos in der Fotogalerie ansehen`}
         >
           <span class="camera-gallery-end">
             <strong>Galerie öffnen</strong>
@@ -112,7 +135,7 @@ const galleryPhotoCount = importedPhotos.length;
         <span class="camera-curtain camera-curtain-bottom" aria-hidden="true" data-camera-curtain-bottom></span>
         <span class="camera-sensor-scan" aria-hidden="true" data-camera-scan></span>
         <span class="camera-capture-readout" aria-hidden="true" data-camera-readout>
-          <i class="ph ph-check"></i> Gespeichert
+          <i class="ph ph-check"></i> Ausgelöst
         </span>
       </div>
 
@@ -121,7 +144,7 @@ const galleryPhotoCount = importedPhotos.length;
           <strong data-camera-image-title>{shots[0]?.title}</strong>
           <span data-camera-image-note>{shots[0]?.note}</span>
         </div>
-        <div class="camera-gallery-nav" aria-label="Fotogalerie steuern">
+        <div class="camera-gallery-nav" role="group" aria-label="Fotogalerie steuern">
           <button type="button" data-camera-previous aria-label="Vorheriges Foto">
             <i class="ph ph-caret-left" aria-hidden="true"></i>
           </button>
@@ -149,10 +172,6 @@ const galleryPhotoCount = importedPhotos.length;
           <span class="camera-shutter-disc" aria-hidden="true"><i class="ph ph-camera"></i></span>
         </button>
       </div>
-    </div>
-    <div class="camera-file-details">
-      <span>Wiedergabe</span>
-      <span class="camera-file-name" data-camera-file-name>{shots[0]?.fileName}</span>
     </div>
     <p class="sr-only" aria-live="polite" data-camera-capture-status></p>
   </div>
@@ -193,6 +212,7 @@ const galleryPhotoCount = importedPhotos.length;
 </article>
 
 <script>
+  import "../scripts/exposure";
   import { animateContentSwap, prefersReducedMotion, setPressedState } from "../scripts/motion";
 
   const cameraFacts = {
@@ -249,6 +269,8 @@ const galleryPhotoCount = importedPhotos.length;
       const isGalleryFrame = nextFrame.matches(".camera-gallery-slide");
 
       viewer?.classList.toggle("is-gallery-frame", isGalleryFrame);
+      shutter?.toggleAttribute("disabled", isGalleryFrame);
+      simulationButtons.forEach(button => button.disabled = isGalleryFrame);
       if (isGalleryFrame) {
         focusFrame?.getAnimations().forEach((animation) => animation.cancel());
       }
@@ -301,12 +323,19 @@ const galleryPhotoCount = importedPhotos.length;
     let dragPointer: number | null = null;
     let dragStartX = 0;
     let dragStartedAt = 0;
+    let swiped = false;
+    frameArea?.addEventListener("click", event => {
+      if (swiped && event.detail) event.preventDefault();
+      swiped = false;
+    }, true);
     frameArea?.addEventListener("pointerdown", (event) => {
-      if (dragPointer !== null || (event.target as Element).closest("a, button")) return;
+      if (dragPointer !== null || !event.isPrimary || event.button !== 0 || (event.target as Element).closest("button")) return;
+      swiped = false;
       dragPointer = event.pointerId;
       dragStartX = event.clientX;
       dragStartedAt = performance.now();
-      frameArea.setPointerCapture(event.pointerId);
+      const target = (event.target as Element).closest("a") ?? frameArea;
+      target.setPointerCapture(event.pointerId);
     });
     frameArea?.addEventListener("pointerup", (event) => {
       if (event.pointerId !== dragPointer) return;
@@ -314,6 +343,7 @@ const galleryPhotoCount = importedPhotos.length;
       const elapsed = Math.max(1, performance.now() - dragStartedAt);
       const velocity = Math.abs(distance) / elapsed;
       if (Math.abs(distance) > 44 || (Math.abs(distance) > 18 && velocity > 0.35)) {
+        swiped = true;
         showFrame(frameIndex + (distance < 0 ? 1 : -1), distance < 0 ? 1 : -1);
       }
       dragPointer = null;
@@ -324,7 +354,7 @@ const galleryPhotoCount = importedPhotos.length;
       const currentRun = ++captureRun;
       captureAnimations.forEach((animation) => animation.cancel());
       captureAnimations = [];
-      if (captureStatus) captureStatus.textContent = "Foto aufgenommen. Das angezeigte Galeriebild bleibt unverändert.";
+      if (captureStatus) captureStatus.textContent = "Kamera ausgelöst. Es wurde kein Foto gespeichert.";
 
       if (prefersReducedMotion()) {
         if (captureReadout) captureReadout.style.opacity = "1";

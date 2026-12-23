@@ -43,7 +43,8 @@ test('Site copy, contact, card launcher and one gallery end card', async ({ page
   const compactIdentity = await identity.boundingBox();
   await identity.click({ position: { x: 20, y: 20 } });
   await expect(page.locator('[data-status-trigger]')).toHaveAttribute('aria-expanded', 'true');
-  await expect.poll(async () => (await identity.boundingBox())!.height).toBeGreaterThan(compactIdentity!.height + 20);
+  await expect(page.locator('#status-detail')).toBeVisible();
+  expect((await identity.boundingBox())!.height).toBe(compactIdentity!.height);
   await identity.click({ position: { x: 20, y: 20 } });
   await expect(page.locator('a[href="mailto:info@fabianderagisch.com"]')).toHaveCount(1);
   await expect(page.locator('[data-card-game="schafkopf"]')).toHaveCount(0);
@@ -275,22 +276,24 @@ test('Status island keeps its name, detail text and navigation anchored during m
   await page.goto('/');
   await page.evaluate(()=>document.fonts.ready);
   const island=page.locator('[data-status-trigger]');
-  const name=page.locator('.status-name');
-  const copy=page.locator('.status-copy');
+  const name=page.locator('.monogram');
+  const copy=page.locator('[data-status-detail]');
   const nav=page.locator('.site-header nav');
-  const before={name:await name.boundingBox(),copy:await copy.boundingBox(),nav:await nav.boundingBox()};
+  const before={name:await name.boundingBox(),nav:await nav.boundingBox()};
   await island.hover();
   expect(await island.evaluate(el=>getComputedStyle(el).cursor)).toBe('pointer');
   await island.click({position:{x:20,y:20}});
   await expect(island).toHaveAttribute('aria-expanded','true');
   for(const delay of [80,160,350]) {
     await page.waitForTimeout(delay);
-    for(const [key,element] of [['name',name],['copy',copy],['nav',nav]] as const) {
+    for(const [key,element] of [['name',name],['nav',nav]] as const) {
       const rect=await element.boundingBox();
       expect(Math.abs(rect!.x-before[key]!.x)).toBeLessThan(.5);
       expect(Math.abs(rect!.y-before[key]!.y)).toBeLessThan(.5);
     }
     await expect(name).toHaveCSS('opacity','1');
+    await expect(copy).toBeVisible();
+    await expect(copy).not.toHaveText('');
   }
   await page.keyboard.press('Escape');
   await expect(island).toHaveAttribute('aria-expanded','false');
@@ -301,29 +304,34 @@ test('Status island keeps its name, detail text and navigation anchored during m
   await expect(island).toHaveAttribute('aria-expanded','false');
 });
 
-test('Mobile status island settles quickly and flipped card copy reveals by whole lines', async ({page}) => {
+test('Mobile status and direct contact stay in reach, detail content is sharp after a turn', async ({page}) => {
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  await expect(page.locator('.site-header nav .nav-contact')).toBeHidden();
-  await expect(page.locator('[data-mobile-contact]')).toBeVisible();
+  await expect(page.locator('.site-header nav .nav-contact')).toBeVisible();
+  await expect(page.locator('.site-header nav .nav-contact')).toHaveAttribute('href','#kontakt');
   const status=page.locator('[data-status-trigger]');
   await status.click();
   await expect(status).toHaveAttribute('aria-expanded','true');
-  expect(await status.evaluate(el=>getComputedStyle(el).transitionDuration.split(',')[0])).toBe('0.5s');
-  await expect(status.locator('.status-copy')).toHaveCSS('text-align','left');
-  await expect(status.locator('.status-name')).toHaveText('Fabian Deragisch');
-  await expect(status.locator('.status-name')).toHaveCSS('opacity','1');
-
+  await expect(page.locator('.status-detail')).toHaveCSS('opacity','1');
+  await expect(page.locator('.status-detail')).toHaveCSS('visibility','visible');
+  await expect(page.locator('.status-detail')).toHaveCSS('transform','none');
+  await expect(status.locator('.monogram')).toHaveText('FD');
   const card=page.locator('.journey-card.has-flip').first();
   await card.scrollIntoViewIfNeeded();
+  await expect(status).toHaveAttribute('aria-expanded','false');
   await card.locator('[data-flip-open]').click();
-  const copy=card.locator('.journey-copy-line');
-  await expect(copy).not.toHaveCount(0);
-  expect(await copy.nth(0).evaluate(el=>getComputedStyle(el).animationName)).toContain('journey-copy-line-reveal');
-  const firstDelay=parseFloat(await copy.nth(0).evaluate(el=>getComputedStyle(el).animationDelay));
-  const secondDelay=parseFloat(await copy.nth(1).evaluate(el=>getComputedStyle(el).animationDelay));
-  expect(secondDelay).toBeGreaterThan(firstDelay);
+  const copy=card.locator('.journey-card-back');
+  await expect(copy).toHaveAttribute('aria-hidden','false');
+  await expect(card).not.toHaveClass(/is-flipping/);
+  await expect(copy).toHaveCSS('transform','none');
+  const details=copy.locator('.journey-back-grid article');
+  await expect(details).toHaveCount(4);
+  for (const detail of await details.all()) {
+    await expect(detail).toBeVisible();
+    expect(await detail.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+  }
+  await expect(card.locator('[data-flip-close]')).toBeFocused();
 });
 
 test('Every mobile game keeps table cards readable when several cards are showing', async ({page}) => {
@@ -357,12 +365,13 @@ test('The visible name stays Fabian Deragisch in both languages, including its s
   for(const locale of ['de','en']) {
     await page.goto(`/?lang=${locale}`);
     await expect(page.locator('html')).toHaveAttribute('data-i18n-ready','true');
-    await expect(page.locator('.opening-name-base').nth(0)).toHaveText('Fabian');
-    await expect(page.locator('.opening-name-base').nth(1)).toHaveText('Deragisch');
-    await expect(page.locator('.opening-name-line-2 [data-opening-letter]').first()).toHaveText('D');
+    await expect(page.locator('.opening-name-line').nth(0)).toHaveText('Fabian');
+    await expect(page.locator('.opening-name-line').nth(1)).toHaveText('Deragisch');
+    await expect(page.locator('.opening-name-line').nth(1).locator('[data-opening-letter]').first()).toHaveText('D');
     await page.locator('[data-status-trigger]').click();
-    await expect(page.locator('.status-name')).toHaveText('Fabian Deragisch');
-    await expect(page.locator('.status-name')).toHaveCSS('opacity','1');
+    await expect(page.getByRole('heading', { level:1, name:'Fabian Deragisch' })).toBeVisible();
+    await expect(page.locator('.monogram')).toHaveText('FD');
+    await expect(page.locator('#status-detail')).toHaveCSS('opacity','1');
   }
 });
 
@@ -413,9 +422,9 @@ test('Every non-German browser language selects English and the footer switch ke
   await expect(page.locator('html')).toHaveAttribute('lang','en');
   await expect(page.getByRole('link',{name:'Work experience',exact:true})).toBeVisible();
   await expect(page.locator('#journey-title')).toHaveText('Work and studies.');
-  await expect(page.locator('.site-header [data-language-switch]')).toHaveCount(0);
-  await expect(page.locator('.site-footer [data-language-switch]')).toHaveAttribute('aria-label','Auf Deutsch wechseln');
-  await expect(page.locator('[data-status-trigger]')).toHaveAttribute('aria-label',/^Open status: Probably /);
+  await expect(page.locator('.site-header [data-language-switch]')).toHaveText('DE');
+  await expect(page.locator('.site-footer [data-language-switch]')).toHaveAttribute('aria-label','DE, Auf Deutsch wechseln');
+  await expect(page.locator('[data-status-trigger]')).toHaveAttribute('aria-label','FD, open status');
 
   await page.goto('/kartenspiele/?spiel=durak');
   await expect(page.locator('html')).toHaveAttribute('lang','en');
@@ -458,7 +467,7 @@ test('Site SEO stays German across language choices and initial HTML', async ({ 
     ), (meta) => [meta.name || meta.getAttribute('property'), meta.content]),
   }));
 
-  for (const route of ['/', '/galerie/', '/bachelorarbeit/', '/kartenspiele/', '/tea-trail/', '/impressum/', '/datenschutz/', '/404/']) {
+  for (const route of ['/', '/galerie/', '/bachelorarbeit/', '/kartenspiele/', '/tea-trail/', '/impressum/', '/datenschutz/', '/404.html']) {
     await page.goto(`${route}?lang=de`);
     await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', 'true');
     const german = await readMetadata();
@@ -489,7 +498,8 @@ test('Site SEO stays German across language choices and initial HTML', async ({ 
   await expect(page).toHaveURL(/lang=en/);
   await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', 'true');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.opening-statement')).toHaveText('Portfolio, résumé, and a glimpse of the person behind it.');
+  await expect(page.locator('.opening-statement,.opening-stage p,.opening-stage img')).toHaveCount(0);
+  await expect(page.locator('.opening-scroll')).toHaveText('Experience');
   expect(await readMetadata()).toEqual(german);
 
   await page.goto('/');
@@ -550,10 +560,13 @@ test('Photo and tea choices share geometry, readable states and a visible keyboa
   for (const choice of [photo, tea]) {
     await choice.click();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');
-    await expect(choice).toHaveCSS('font-weight', '750');
-    await expect(choice).toHaveCSS('border-radius', '6px');
-    await expect(choice.locator('..')).toHaveCSS('border-radius', '10px');
+    await expect(choice).toHaveCSS('font-weight', '650');
+    await expect(choice).toHaveCSS('border-radius', '3px');
+    await expect(choice.locator('..')).toHaveCSS('border-radius', '5px');
     await choice.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(choice).toBeFocused();
     await expect(choice).toHaveCSS('outline-width', '3px');
     const ratio = await choice.evaluate((button) => {
       const color = getComputedStyle(button).color;

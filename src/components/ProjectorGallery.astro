@@ -38,7 +38,7 @@ const mainWidths = (source: ImageMetadata) =>
   </div>
 
   <header class="projector-toolbar">
-    <a class="projector-back" href="/#fotografie" aria-label="Galerie verlassen und zur Website zurückkehren">
+    <a class="projector-back" href="/#fotografie" aria-label="Zurück zur Website">
       <i class="ph ph-arrow-left" aria-hidden="true"></i>
       <span>Zurück</span>
     </a>
@@ -109,7 +109,7 @@ const mainWidths = (source: ImageMetadata) =>
                   type="button"
                   data-slide-index={index}
                   data-slide-orientation={shot.orientation}
-                  aria-label={`Bild ${index + 1} von ${total} anzeigen`}
+                  aria-label={`Bild ${formatNumber(index + 1)} von ${total} anzeigen`}
                   aria-current={index === 0 ? "true" : undefined}
                   tabindex={index === 0 ? "0" : "-1"}
                 >
@@ -122,7 +122,7 @@ const mainWidths = (source: ImageMetadata) =>
                       loading={index < 4 ? "eager" : "lazy"}
                       decoding="async"
                     />
-                    {shot.isNew && <span class="slide-new-marker" aria-label="Neu"></span>}
+                    {shot.isNew && <span class="slide-new-marker" aria-hidden="true"></span>}
                   </span>
                   <span class="slide-index" aria-hidden="true">{formatNumber(index + 1)}</span>
                 </button>

@@ -1,0 +1,143 @@
+<article class="play-card training-card" id="training">
+  <div class="play-card-heading">
+    <h3>Training</h3>
+  </div>
+  <p class="training-personal">Motivation ist nicht jeden Tag da. Hingehen und anfangen funktioniert meistens trotzdem.</p>
+  <button class="training-set" type="button" data-training-move data-training-stage="0">
+    <span class="sr-only">Nächsten Trainingssatz starten</span>
+    <span class="training-lift-zone" aria-hidden="true">
+      <span class="training-rack">
+        <span class="training-bar"></span>
+        <span class="training-grip"></span>
+        <span class="training-plate training-plate-one"></span>
+        <span class="training-plate training-plate-two"></span>
+        <span class="training-plate training-plate-three"></span>
+        <span class="training-plate training-plate-four"></span>
+      </span>
+      <span class="training-floor-shadow"></span>
+      <span class="training-energy">
+        <i></i><i></i><i></i>
+      </span>
+    </span>
+    <span class="training-set-meta">
+      <strong data-training-set-label>Aufwärmen</strong>
+      <span data-training-set-counter>0 von 3</span>
+    </span>
+    <i class="ph ph-arrow-right" aria-hidden="true"></i>
+  </button>
+  <p class="sr-only" aria-live="polite" data-training-move-status>Noch kein Satz gestartet.</p>
+  <details class="training-insight">
+    <summary><span>Warum Krafttraining?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+    <div class="training-insight-body">
+      <p class="fact-kicker" data-training-kicker>Knochen</p>
+      <p class="training-fact" aria-live="polite" data-training-copy>
+        Widerstand setzt nicht nur an den Muskeln, sondern auch an den Knochen einen Trainingsreiz.
+      </p>
+      <div class="fact-switch content-choice" role="group" aria-label="Trainingsfakt auswählen">
+        <button class="is-selected" type="button" data-training-fact="bone" aria-pressed="true">Knochen</button>
+        <button type="button" data-training-fact="neural" aria-pressed="false">Nerven</button>
+        <button type="button" data-training-fact="rhythm" aria-pressed="false">Rhythmus</button>
+      </div>
+    </div>
+  </details>
+</article>
+
+<script>
+  import { animateContentSwap, prefersReducedMotion, setPressedState } from "../scripts/motion";
+
+  const trainingFacts = {
+    bone: {
+      kicker: "Knochen",
+      copy: "Widerstand setzt nicht nur an den Muskeln, sondern auch an den Knochen einen Trainingsreiz.",
+    },
+    neural: {
+      kicker: "Nervensystem",
+      copy: "Kraft ist auch Koordination: Das Nervensystem lernt, Muskeln gezielter anzusteuern.",
+    },
+    rhythm: {
+      kicker: "Rhythmus",
+      copy: "Zwei Krafttrainingseinheiten pro Woche gelten als sinnvolle gesundheitliche Orientierung.",
+    },
+  } as const;
+  const trainingButtons = document.querySelectorAll<HTMLButtonElement>("[data-training-fact]");
+  const trainingKicker = document.querySelector<HTMLElement>("[data-training-kicker]");
+  const trainingCopy = document.querySelector<HTMLElement>("[data-training-copy]");
+  trainingButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.trainingFact as keyof typeof trainingFacts;
+      const fact = trainingFacts[key];
+      if (!fact) return;
+      setPressedState(trainingButtons, button);
+      animateContentSwap([trainingKicker, trainingCopy], () => {
+        if (trainingKicker) trainingKicker.textContent = fact.kicker;
+        if (trainingCopy) trainingCopy.textContent = fact.copy;
+      });
+    });
+  });
+
+  const trainingMove = document.querySelector<HTMLButtonElement>("[data-training-move]");
+  const trainingMoveStatus = document.querySelector<HTMLElement>("[data-training-move-status]");
+  const trainingSetLabel = document.querySelector<HTMLElement>("[data-training-set-label]");
+  const trainingSetCounter = document.querySelector<HTMLElement>("[data-training-set-counter]");
+  const trainingRack = trainingMove?.querySelector<HTMLElement>(".training-rack");
+  const floorShadow = trainingMove?.querySelector<HTMLElement>(".training-floor-shadow");
+  const trainingEnergy = Array.from(trainingMove?.querySelectorAll<HTMLElement>(".training-energy i") ?? []);
+  const trainingSteps = [
+    { label: "Aufwärmen", counter: "1 von 3", status: "Erster Satz abgeschlossen." },
+    { label: "Arbeitssatz", counter: "2 von 3", status: "Zweiter Satz abgeschlossen." },
+    { label: "Letzter Satz", counter: "3 von 3", status: "Dritter Satz abgeschlossen." },
+    { label: "Aufwärmen", counter: "0 von 3", status: "Sätze zurückgesetzt." },
+  ];
+  let trainingStep = 0;
+  trainingMove?.addEventListener("click", () => {
+    const step = trainingSteps[trainingStep % trainingSteps.length];
+    const stage = (trainingStep % trainingSteps.length) + 1;
+    if (!prefersReducedMotion()) {
+      const height = stage === 3 ? 36 : 45;
+      const duration = stage === 3 ? 1040 : 885;
+      const start = trainingRack ? getComputedStyle(trainingRack).transform : "none";
+      trainingRack?.getAnimations().forEach(motion => motion.cancel());
+      floorShadow?.getAnimations().forEach(motion => motion.cancel());
+      if (stage < 4) {
+        trainingRack?.animate([
+          { transform: start, easing: "ease-out" },
+          { transform: "translateY(3px) rotate(-.35deg)", offset: .1, easing: "cubic-bezier(.37,0,.24,1)" },
+          { transform: `translateY(-${height}px) rotate(.65deg)`, offset: .5, easing: "ease-in-out" },
+          { transform: `translateY(-${height - 1}px) rotate(-.26deg)`, offset: .61, easing: "cubic-bezier(.58,.04,.84,.42)" },
+          { transform: "translateY(2px) rotate(.24deg)", offset: .87, easing: "ease-out" },
+          { transform: "translateY(-1.5px)", offset: .92, easing: "ease-in" },
+          { transform: "translateY(0)" },
+        ], { duration });
+        floorShadow?.animate([
+          { opacity: .09, scale: "1 1", easing: "ease-in-out" },
+          { opacity: .035, scale: ".72 1.35", offset: .5, easing: "ease-in" },
+          { opacity: .13, scale: "1 .93", offset: .87 },
+          { opacity: .09, scale: "1 1" },
+        ], { duration });
+      }
+      trainingEnergy.forEach((line, index) => {
+        line.getAnimations().forEach((animation) => animation.cancel());
+        if (stage === 4) return;
+        line.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, 0.8rem, 0) scaleY(0.35)" },
+            { opacity: 0.72, transform: "translate3d(0, -0.15rem, 0) scaleY(1)", offset: 0.42 },
+            { opacity: 0, transform: "translate3d(0, -1rem, 0) scaleY(0.5)" },
+          ],
+          { duration: 520, delay: duration * .23 + index * 48, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+        );
+      });
+    }
+    trainingMove.dataset.trainingStage = String(stage === 4 ? 0 : stage);
+    animateContentSwap(
+      [trainingSetLabel, trainingSetCounter],
+      () => {
+        if (trainingSetLabel) trainingSetLabel.textContent = step.label;
+        if (trainingSetCounter) trainingSetCounter.textContent = step.counter;
+        if (trainingMoveStatus) trainingMoveStatus.textContent = step.status;
+      },
+      { duration: 300, offset: 4, stagger: 18 },
+    );
+    trainingStep += 1;
+  });
+</script>

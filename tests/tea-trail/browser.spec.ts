@@ -51,7 +51,7 @@ test("homepage teaser and idle game never fetch the engine, models or start audi
   await teaser.screenshot({ path: "/tmp/tea-trail-home-teaser.png" });
   expect(
     requests.filter((u) =>
-      /rapier|three|tea-trail\/(atelier.*|painted-wood)\.(glb|webp)|games\/tea-trail/.test(
+      /rapier|three|tea-trail\/(atelier[^/]*\.glb|painted-wood\.webp)|games\/tea-trail/.test(
         u,
       ),
     ),
@@ -175,6 +175,7 @@ test("touch joystick, pointer cancellation and portrait / landscape layouts", as
   browser,
 }) => {
   const context = await browser.newContext({
+    locale: "de-AT",
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,

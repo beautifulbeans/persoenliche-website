@@ -1,61 +1,71 @@
 ---
+import "../styles/contact.css";
 import LanguageSwitch from "./LanguageSwitch.astro";
 
 const base = import.meta.env.BASE_URL;
 ---
 
 <footer class="site-footer" id="kontakt">
-  <section class="pigeon-contact section-shell" aria-labelledby="contact-title" data-reveal="up">
+  <section class="pigeon-contact section-shell" aria-labelledby="contact-title">
     <div class="contact-copy">
       <h2 id="contact-title">Einfach Hallo sagen.</h2>
-      <p>E-Mail, LinkedIn oder Instagram.</p>
+      <button class="pigeon-stage" type="button" aria-label="Brieftaube fliegen lassen" data-pigeon-stage>
+        <svg class="pigeon-trail" viewBox="0 0 400 90" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path d="M25 67 C115 -22 180 89 257 48 S345 5 394 63" stroke="currentColor" stroke-dasharray="3 7" vector-effect="non-scaling-stroke" stroke-linecap="round" />
+        </svg>
+        <span class="pigeon-flight" aria-hidden="true">
+          <svg class="pigeon" viewBox="0 0 120 90" data-pigeon>
+            <g stroke="#262829" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5">
+              <path d="M45 55 14 48 4 58 26 65Z" fill="#72818c" />
+              <path d="M34 59 12 56" fill="none" />
+              <path d="M51 67 48 78 39 79m9 -1 4 1m11 -11 -1 10 -7 2m7 -2 6 1" stroke="#b74026" fill="none" stroke-width="2.5" />
+              <path d="M20 61Q25 37 56 40C68 40 56 19 75 17Q91 16 92 32C91 41 86 43 84 54Q72 81 40 68Z" fill="#acb8c2" />
+              <path d="M59 40C68 35 56 19 75 17Q91 16 92 32C92 39 86 45 85 51Q68 57 59 40Z" fill="#637982" />
+              <path d="M66 31Q68 44 82 43" fill="none" stroke="#9ccec1" stroke-width="3" />
+              <circle cx="80" cy="27.5" r="4.25" fill="#eaa457" />
+              <circle cx="80" cy="27.5" r="1.75" fill="#242424" />
+              <path d="M90 31 102 37 89 38Z" fill="#eeb657" />
+              <g class="pigeon-wing">
+                <path d="M62 50C51 32 30 55 16 43C21 58 39 67 54 62Q66 60 62 50Z" fill="#929fae" />
+                <path d="M29 47Q35 55 40 58M37 47Q43 54 48 57" fill="none" stroke-width="4" stroke="#45494e" />
+              </g>
+              <g transform="rotate(10 100 37)" stroke="#933725">
+                <rect x="88" y="36" width="27" height="19" rx="1" fill="#fffdf7" />
+                <path d="M89 37 101.5 46 114 37" fill="none" />
+              </g>
+            </g>
+          </svg>
+        </span>
+        <i class="ph ph-mailbox route-finish" aria-hidden="true"></i>
+      </button>
     </div>
 
     <div class="contact-panel">
-      <div class="contact-routes" aria-label="Kontaktwege">
+      <div class="contact-routes" role="group" aria-label="Kontaktwege">
         <a href="mailto:info@fabianderagisch.com" data-contact-route="E-Mail" data-route-kind="mail">
-          <span class="contact-route-number">01</span>
           <i class="ph ph-envelope-simple" aria-hidden="true"></i>
-          <span>E-Mail</span>
+          <span>info@fabianderagisch.com</span>
           <i class="ph ph-arrow-up-right route-arrow" aria-hidden="true"></i>
         </a>
         <a href="https://at.linkedin.com/in/fabian-deragisch-57769a2a2" target="_blank" rel="me noopener noreferrer" data-contact-route="LinkedIn" data-route-kind="linkedin">
-          <span class="contact-route-number">02</span>
           <i class="ph ph-linkedin-logo" aria-hidden="true"></i>
           <span>LinkedIn</span>
           <i class="ph ph-arrow-up-right route-arrow" aria-hidden="true"></i>
         </a>
         <a href="https://www.instagram.com/FabianDeragisch/" target="_blank" rel="me noopener noreferrer" data-contact-route="Instagram" data-route-kind="instagram">
-          <span class="contact-route-number">03</span>
           <i class="ph ph-instagram-logo" aria-hidden="true"></i>
           <span>Instagram</span>
           <i class="ph ph-arrow-up-right route-arrow" aria-hidden="true"></i>
         </a>
       </div>
 
-      <div class="pigeon-stage" data-pigeon-stage>
-        <div class="pigeon-route" aria-hidden="true">
-          <span class="route-cloud route-cloud-one"><i class="ph ph-cloud"></i></span>
-          <span class="route-cloud route-cloud-two"><i class="ph ph-cloud"></i></span>
-          <span class="route-feather route-feather-one"><i class="ph ph-feather"></i></span>
-          <span class="route-feather route-feather-two"><i class="ph ph-feather"></i></span>
-          <span class="route-start"><i class="ph ph-envelope-simple"></i><small>Los</small></span>
-          <span class="route-line"></span>
-          <span class="pigeon" data-pigeon>
-            <i class="ph ph-bird"></i>
-            <i class="ph ph-envelope-simple pigeon-letter"></i>
-          </span>
-          <span class="route-finish"><i class="ph ph-mailbox"></i><small>Postfach</small></span>
-        </div>
-        <p class="pigeon-status" aria-live="polite" data-pigeon-status>Kontaktweg wählen. Die Taube übernimmt den Rest.</p>
-      </div>
     </div>
   </section>
 
   <div class="footer-bottom section-shell">
     <div class="footer-signature">
       <p>Fabian Deragisch <span data-current-year></span></p>
-      <p class="footer-built-note">Meine Idee. Mein Feinschliff. Mit Codex umgesetzt.</p>
+      <p class="footer-built-note">Von mir gestaltet, mit Codex umgesetzt.</p>
     </div>
     <p class="privacy-note">Kein Tracking. Keine Werbung. Keine Cookies durch diese Website.</p>
     <div class="footer-utilities">
@@ -64,6 +74,7 @@ const base = import.meta.env.BASE_URL;
         <a href={`${base}impressum/`}>Impressum</a>
         <a href={`${base}datenschutz/`}>Datenschutz</a>
       </nav>
+      <a class="to-top" href="#oben" aria-label="Zurück nach oben"><i class="ph ph-arrow-up" aria-hidden="true"></i></a>
     </div>
   </div>
 </footer>
@@ -73,53 +84,42 @@ const base = import.meta.env.BASE_URL;
   if (year) year.textContent = String(new Date().getFullYear());
 
   const pigeon = document.querySelector<HTMLElement>("[data-pigeon]");
-  const pigeonStatus = document.querySelector<HTMLElement>("[data-pigeon-status]");
-  const pigeonStage = document.querySelector<HTMLElement>("[data-pigeon-stage]");
-  const routeLinks = document.querySelectorAll<HTMLElement>("[data-contact-route]");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let routeNavigationTimer = 0;
-
-  routeLinks.forEach((link) => {
-    link.addEventListener("click", (event) => {
-      if (
-        event instanceof MouseEvent
-        && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
-      ) return;
-      const route = link.dataset.contactRoute ?? "Kontakt";
-      const destination = link instanceof HTMLAnchorElement ? link.href : null;
-      if (destination) event.preventDefault();
-      routeLinks.forEach((item) => {
-        const selected = item === link;
-        item.classList.toggle("is-selected", selected);
-        if (item instanceof HTMLButtonElement) item.setAttribute("aria-pressed", String(selected));
-      });
-      pigeonStage?.classList.remove("is-dispatched");
-      requestAnimationFrame(() => pigeonStage?.classList.add("is-dispatched"));
-
-      if (pigeon && pigeonStage && !reduceMotion.matches) {
-        pigeon.getAnimations().forEach((animation) => animation.cancel());
-        const travel = Math.max(110, pigeonStage.clientWidth - 150);
-        pigeon.animate(
-          [
-            { transform: "translate3d(0, 0, 0) rotate(-8deg) scale(0.94)", offset: 0 },
-            { transform: `translate3d(${travel * 0.22}px, -2.5rem, 0) rotate(9deg) scale(1.08)`, offset: 0.24 },
-            { transform: `translate3d(${travel * 0.48}px, 0.7rem, 0) rotate(-7deg) scale(1)`, offset: 0.5 },
-            { transform: `translate3d(${travel * 0.74}px, -2rem, 0) rotate(6deg) scale(1.04)`, offset: 0.76 },
-            { transform: `translate3d(${travel}px, 0, 0) rotate(0deg) scale(0.92)`, offset: 1 },
-          ],
-          { duration: 1450, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
-        );
-      }
-      if (pigeonStatus) {
-        pigeonStatus.textContent = `${route} ist unterwegs.`;
-      }
-
-      if (destination) {
-        window.clearTimeout(routeNavigationTimer);
-        routeNavigationTimer = window.setTimeout(() => {
-          window.location.href = destination;
-        }, reduceMotion.matches ? 0 : 1450);
-      }
+  const stage = document.querySelector<HTMLButtonElement>("[data-pigeon-stage]");
+  const wing = pigeon?.querySelector<SVGGElement>(".pigeon-wing");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let flight: Animation | undefined;
+  const fly = () => {
+    if (!pigeon || !stage || !wing || flight?.playState === "running") return;
+    if (reduced.matches) {
+      stage.classList.toggle("is-delivered");
+      return;
+    }
+    const distance = stage.clientWidth - pigeon.clientWidth - 36;
+    const rise = Math.min(53, distance * .17);
+    const duration = Math.max(1050, Math.min(1520, distance * 3.2));
+    const pose = (x: number, y: number, angle: number, offset: number, opacity = 1) => ({
+      transform: `translate(${x * distance}px, ${y * rise}px) rotate(${angle}deg)`, offset, opacity,
     });
+    flight = pigeon.animate([
+      pose(0, 0, 0, 0), pose(.015, .07, -4, .08), pose(.21, -.75, -9, .27),
+      pose(.54, -.37, 5, .47), pose(.82, -1.02, -10, .64), pose(1, -.24, 4, .8),
+      pose(1, -.16, 5, .84, 0), pose(0, .08, 0, .88, 0), pose(0, 0, 0, 1),
+    ], { duration, easing: "ease-in-out" });
+    wing.animate([{ transform: "rotate(0)" }, { transform: "rotate(64deg)" }, { transform: "rotate(0)" }], {
+      duration: duration * .145, easing: "ease-in-out", iterations: 5, delay: duration * .06,
+    });
+    stage.querySelector(".route-finish")?.animate([
+      { transform: "rotate(0)" }, { transform: "rotate(10deg)" }, { transform: "rotate(-5deg)" }, { transform: "rotate(0)" },
+    ], { delay: duration * .68, duration: 355, easing: "ease-out" });
+  };
+  stage?.addEventListener("click", fly);
+  stage?.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse" && !reduced.matches) fly();
+  });
+  document.querySelectorAll("[data-contact-route]").forEach(link => {
+    link.addEventListener("click", fly);
+  });
+  reduced.addEventListener("change", () => {
+    stage?.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
   });
 </script>

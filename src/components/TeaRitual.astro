@@ -1,7 +1,10 @@
-<article class="tea-ritual" data-reveal="left" data-tea-profile="sencha">
+---
+import Teapot from "./Teapot.astro";
+---
+<article class="tea-ritual" id="tee" data-tea-profile="sencha">
   <div class="tea-copy">
     <h3>Grüner Tee.</h3>
-    <p class="tea-intro">Meist chinesischer Sencha, gern auch andere Grüntees: lose Blätter, eine ganze Kanne und mehrere Aufgüsse.</p>
+    <p class="tea-intro">Meist ist es chinesischer Sencha. Lose Blätter, eine ganze Kanne und mehrere Aufgüsse.</p>
 
     <div class="tea-profile-heading">
       <p class="tea-fact-value" data-tea-value>Chinesischer Sencha</p>
@@ -9,7 +12,7 @@
     </div>
     <p class="tea-taste" data-tea-taste>Frisch, grasig, klar</p>
     <p class="tea-fact-copy" aria-live="polite" data-tea-copy>
-      Mein Tee für fast jeden Tag – und der, zu dem ich am häufigsten greife.
+      Zu diesem Tee greife ich fast jeden Tag.
     </p>
 
     <div class="tea-fact-switch content-choice" role="group" aria-label="Grüntee-Sorte auswählen">
@@ -18,29 +21,14 @@
       <button type="button" data-tea-kind="genmaicha" aria-pressed="false">Genmaicha</button>
     </div>
     <details class="tea-tip" data-tea-tip>
-      <summary><i class="ph ph-lightbulb" aria-hidden="true"></i><span>Tipp zum Aufguss</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+      <summary><span>Tipp zum Aufguss</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
       <p data-tea-tip-copy>Mit etwa 75 bis 80 °C aufgießen und ruhig ein zweites oder drittes Mal Wasser nachgießen.</p>
     </details>
   </div>
 
   <div class="tea-visual">
-    <button class="teapot" type="button" data-teapot aria-label="Nächste Teesorte ansehen">
-      <span class="teapot-shadow" aria-hidden="true"></span>
-      <span class="teapot-vessel" aria-hidden="true">
-        <span class="teapot-handle"></span>
-        <span class="teapot-spout"><span></span></span>
-        <span class="teapot-lid"></span>
-        <span class="teapot-body">
-          <span class="tea-liquid">
-            <span class="tea-surface"></span>
-            <i class="ph ph-leaf tea-leaf tea-leaf-one"></i>
-            <i class="ph ph-leaf tea-leaf tea-leaf-two"></i>
-          </span>
-        </span>
-        <span class="steam steam-one"></span>
-        <span class="steam steam-two"></span>
-        <span class="steam steam-three"></span>
-      </span>
+    <button class="teapot" type="button" data-teapot aria-label="Tee einschenken und Sorte wechseln">
+      <Teapot />
     </button>
   </div>
 </article>
@@ -53,7 +41,7 @@
       value: "Chinesischer Sencha",
       badge: "Mein Favorit",
       taste: "Frisch, grasig, klar",
-      copy: "Mein Tee für fast jeden Tag – und der, zu dem ich am häufigsten greife.",
+      copy: "Zu diesem Tee greife ich fast jeden Tag.",
       tip: "Mit etwa 75 bis 80 °C aufgießen und ruhig ein zweites oder drittes Mal Wasser nachgießen.",
     },
     jasmine: {
@@ -67,7 +55,7 @@
       value: "Genmaicha",
       badge: "Geröstet",
       taste: "Nussig, warm, mild",
-      copy: "Grüntee mit geröstetem Reis – mild und deutlich wärmer im Geschmack.",
+      copy: "Der geröstete Reis gibt dem Grüntee eine warme, milde Note.",
       tip: "Rund 80 °C reichen meist aus. Genmaicha passt außerdem überraschend gut zu herzhaftem Essen.",
     },
   } as const;
@@ -84,7 +72,6 @@
     const buttons = Array.from(ritual.querySelectorAll<HTMLButtonElement>("[data-tea-kind]"));
     const keys = Object.keys(teaProfiles) as Array<keyof typeof teaProfiles>;
     let activeIndex = 0;
-    let brewingRun = 0;
 
     const showTea = (key: keyof typeof teaProfiles) => {
       const profile = teaProfiles[key];
@@ -100,14 +87,7 @@
         if (tipCopy) tipCopy.textContent = profile.tip;
       });
       tip?.removeAttribute("open");
-      pot?.classList.remove("is-brewing");
-      const currentRun = ++brewingRun;
-      requestAnimationFrame(() => {
-        pot?.classList.add("is-brewing");
-        window.setTimeout(() => {
-          if (currentRun === brewingRun) pot?.classList.remove("is-brewing");
-        }, 780);
-      });
+      pot?.dispatchEvent(new Event("pour"));
     };
 
     buttons.forEach((button) => {

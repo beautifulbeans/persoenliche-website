@@ -23,6 +23,7 @@ const cardElement = (card: Card, interactive = false) => {
   const node = document.createElement(interactive ? 'button' : 'span');
   node.className = `cg-card ${['hearts', 'diamonds'].includes(card.suit) ? 'is-red' : ''}`;
   node.dataset.cardId = card.id;
+  if (!interactive) node.setAttribute('role', 'img');
   node.setAttribute('aria-label', cardName(card));
   node.innerHTML = cardFace(card);
   return node;
@@ -84,6 +85,7 @@ function render() {
   else if (game instanceof Nines) {
     const state = document.createElement('span');
     state.className = `cg-active-suit ${['hearts', 'diamonds'].includes(game.activeSuit) ? 'is-red' : ''}`;
+    state.setAttribute('role', 'img');
     state.setAttribute('aria-label', `Aktive Farbe: ${suitNames[game.activeSuit]}${game.penalty ? `, ${game.penalty} Strafkarten` : ''}`);
     state.innerHTML = `<small>Farbe</small><b>${symbols[game.activeSuit]}</b>${game.penalty ? `<em>+${game.penalty}</em>` : ''}`;
     el('game-info').append(state);
@@ -99,7 +101,7 @@ function render() {
     seat.innerHTML = `<span class="cg-avatar" aria-hidden="true">${p.name[0]}</span><div><strong>${p.name}</strong><small>${game instanceof Poker ? (game.dealer === n + 1 ? 'Dealer' : '') : `${p.hand.length} Karten`}</small></div>`;
     const cards = document.createElement('div'); cards.className = 'cg-backs';
     if (game instanceof Poker && game.showdown) p.hand.forEach(c => cards.append(cardElement(c)));
-    else { cards.setAttribute('aria-label', `${p.hand.length} verdeckte Karten`); for (let i = 0; i < Math.min(p.hand.length, 5); i++) { const back = document.createElement('span'); back.className = 'cg-back'; cards.append(back); } }
+    else { cards.setAttribute('role', 'img'); cards.setAttribute('aria-label', `${p.hand.length} verdeckte Karten`); for (let i = 0; i < Math.min(p.hand.length, 5); i++) { const back = document.createElement('span'); back.className = 'cg-back'; cards.append(back); } }
     seat.append(cards); if (game instanceof Poker) seat.append(chipStack(p.chips, '')); opponents.append(seat);
   });
   renderSpeech();
@@ -129,24 +131,29 @@ function render() {
         row.append(node);
       });
       const pileSize = isPresident ? group.cards.length : game.discard.length + game.board.length;
-      const count = document.createElement('span'); count.className = 'cg-pile-count'; count.textContent = String(pileSize); count.setAttribute('aria-label', `${pileSize} Karten auf dem Stapel`); row.append(count);
+      const count = document.createElement('span'); count.className = 'cg-pile-count'; count.textContent = String(pileSize); count.setAttribute('role', 'img'); count.setAttribute('aria-label', `${pileSize} Karten auf dem Stapel`); row.append(count);
     } else group.cards.forEach(c => row.append(cardElement(c)));
-    if (game instanceof Poker) { for (let i = group.cards.length; i < 5; i++) { const slot = document.createElement('span'); slot.className = 'cg-card-slot'; slot.textContent = '♠'; slot.setAttribute('aria-label', 'Noch verdeckte Gemeinschaftskarte'); row.append(slot); } }
-    else if (!group.cards.length) { const slot = document.createElement('span'); slot.className = 'cg-card-slot'; slot.textContent = '↓'; slot.setAttribute('aria-label', 'Hier werden Karten abgelegt'); row.append(slot); }
+    if (game instanceof Poker) { for (let i = group.cards.length; i < 5; i++) { const slot = document.createElement('span'); slot.className = 'cg-card-slot'; slot.textContent = '♠'; slot.setAttribute('role', 'img'); slot.setAttribute('aria-label', 'Noch verdeckte Gemeinschaftskarte'); row.append(slot); } }
+    else if (!group.cards.length) { const slot = document.createElement('span'); slot.className = 'cg-card-slot'; slot.textContent = '↓'; slot.setAttribute('role', 'img'); slot.setAttribute('aria-label', 'Hier werden Karten abgelegt'); row.append(slot); }
     section.append(row); board.append(section);
   });
   const stock = el('stock'); stock.replaceChildren(); stock.hidden = !(game instanceof Durak || game instanceof Nines || game instanceof Poker);
   if (!stock.hidden) {
-    const pile = document.createElement('button'); pile.className = 'cg-stock-stack'; pile.setAttribute('aria-label', `Nachziehstapel: ${game.stock.length} Karten`);
+    const pile = document.createElement('button'); pile.className = 'cg-stock-stack';
     pile.disabled = !(ourTurn && legal.some(m => m.type === 'draw'));
     pile.classList.toggle('is-drawable', !pile.disabled);
     for (let i=0; i<Math.min(5,game.stock.length); i++) { const back = document.createElement('span'); back.className='cg-back'; back.style.setProperty('--i',String(i)); pile.append(back); }
     pile.addEventListener('click', () => { const draw = game.legal().find(m => m.type === 'draw'); if (draw && game.turn === 0) play(draw); });
-    const count = document.createElement('small'); count.textContent = String(game.stock.length); pile.append(count);
-    const caption = document.createElement('span'); caption.className = 'cg-stock-caption'; caption.textContent = pile.disabled ? 'Stapel' : 'Ziehen'; caption.setAttribute('aria-hidden','true'); pile.append(caption);
+    const caption = document.createElement('span');
+    caption.className = 'cg-stock-caption';
+    caption.textContent = pile.disabled ? 'Stapel' : 'Ziehen';
+    const count = document.createElement('small');
+    count.textContent = String(game.stock.length);
+    pile.append(caption, ' ', count);
+    pile.setAttribute('aria-label', `${caption.textContent} ${game.stock.length} ${game.stock.length === 1 ? 'Karte' : 'Karten'}`);
     stock.append(pile);
     if (game instanceof Durak) {
-      const trump = document.createElement('div'); trump.className = 'cg-trump'; trump.setAttribute('aria-label',`Trumpf: ${symbols[game.trump.suit]}`);
+      const trump = document.createElement('div'); trump.className = 'cg-trump'; trump.setAttribute('role', 'group'); trump.setAttribute('aria-label',`Trumpf: ${symbols[game.trump.suit]}`);
       if (game.stock.some(c => c.id === (game as Durak).trump.id)) trump.append(cardElement(game.trump));
       else trump.textContent = symbols[game.trump.suit];
       const label=document.createElement('small'); label.textContent='Trumpf'; trump.append(label); stock.prepend(trump);
@@ -236,7 +243,7 @@ function renderActions() {
   const selectedMoves = legal.filter(m => m.cards?.length === selected.length && selected.length && m.cards.every(id => selected.includes(id)));
   const suitMoves = legal.filter(m => m.suit && m.cards?.[0] === selected[0]);
   if (suitMoves.length) {
-    const chooser = document.createElement('div'); chooser.className = 'cg-suit-choice'; chooser.setAttribute('aria-label','Farbe wählen');
+    const chooser = document.createElement('div'); chooser.className = 'cg-suit-choice'; chooser.setAttribute('role', 'group'); chooser.setAttribute('aria-label','Farbe wählen');
     suitMoves.forEach(m => { const b = actionButton(symbols[m.suit!], () => play(m)); b.setAttribute('aria-label', `${m.label} wählen`); b.classList.toggle('is-red', m.suit === 'hearts' || m.suit === 'diamonds'); chooser.append(b); }); actions.append(chooser);
   } else if (legal.some(m => m.cards?.length) && selected.length) {
     if (selectedMoves.length > 1) selectedMoves.forEach((move,index) => actions.append(actionButton(move.label, () => play(move), index === 0)));

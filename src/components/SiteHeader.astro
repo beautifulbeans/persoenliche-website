@@ -1,98 +1,80 @@
 ---
+import LanguageSwitch from "./LanguageSwitch.astro";
 import StatusIsland from "./StatusIsland.astro";
+
+const sections = [
+  { href: "#beruf", label: "Berufserfahrung", short: "Beruf" },
+  { href: "#ausbildung", label: "Studium + Bachelorarbeit", short: "Studium" },
+  { href: "#persoenlich", label: "Persönlich", short: "Privat" },
+  { href: "#kontakt", label: "Kontakt" },
+];
 ---
 
 <header class="site-header" data-site-header>
   <StatusIsland />
 
   <nav aria-label="Hauptnavigation">
-    <a href="#beruf">
-      <span class="nav-label">
-        <span class="nav-label-primary"><span class="nav-long">Berufserfahrung</span><span class="nav-short">Beruf</span></span>
-        <span class="nav-label-clone" aria-hidden="true"><span class="nav-long">Berufserfahrung</span><span class="nav-short">Beruf</span></span>
-      </span>
-    </a>
-    <a href="#ausbildung">
-      <span class="nav-label">
-        <span class="nav-label-primary"><span class="nav-long">Studium + Bachelorarbeit</span><span class="nav-short">Studium</span></span>
-        <span class="nav-label-clone" aria-hidden="true"><span class="nav-long">Studium + Bachelorarbeit</span><span class="nav-short">Studium</span></span>
-      </span>
-    </a>
-    <a href="#persoenlich">
-      <span class="nav-label">
-        <span class="nav-label-primary"><span class="nav-long">Persönlich</span><span class="nav-short">Privat</span></span>
-        <span class="nav-label-clone" aria-hidden="true"><span class="nav-long">Persönlich</span><span class="nav-short">Privat</span></span>
-      </span>
-    </a>
-    <a class="nav-contact" href="#kontakt">
-      <span class="nav-label">
-        <span class="nav-label-primary">Kontakt</span>
-        <span class="nav-label-clone" aria-hidden="true">Kontakt</span>
-      </span>
-    </a>
+    {sections.map(({ href, label, short }) => (
+      <a href={href} class:list={{ "nav-contact": href === "#kontakt" }}>
+        <span class="nav-label">
+          {["primary", "clone"].map((kind) => (
+            <span class={`nav-label-${kind}`} aria-hidden={kind === "clone" ? "true" : undefined}>
+              {short ? (
+                <><span class="nav-long">{label}</span><span class="nav-short">{short}</span></>
+              ) : label}
+            </span>
+          ))}
+        </span>
+      </a>
+    ))}
+    <span class="nav-underline" aria-hidden="true"></span>
   </nav>
+  <LanguageSwitch class="language-switch-header" />
 </header>
 
-<a class="mobile-contact-shortcut" href="#kontakt" data-mobile-contact aria-label="Direkt zu den Kontaktmöglichkeiten">
-  <i class="ph ph-envelope-simple" aria-hidden="true"></i>
-  <span>Kontakt</span>
-</a>
-
 <script>
-  const siteHeader = document.querySelector<HTMLElement>("[data-site-header]");
-  const mobileContact = document.querySelector<HTMLAnchorElement>("[data-mobile-contact]");
-  const sectionLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-site-header] nav a[href^='#']"));
-  const observedSections = sectionLinks
-    .map((link) => {
-      const id = link.hash.slice(1);
-      const section = document.getElementById(id);
-      return section ? { link, section } : null;
-    })
-    .filter((entry): entry is { link: HTMLAnchorElement; section: HTMLElement } => Boolean(entry));
+  import { onScrollFrame } from "../scripts/scroll-frame";
+  import { prefersReducedMotion } from "../scripts/motion";
 
-  const setCurrentSection = (activeLink: HTMLAnchorElement) => {
-    sectionLinks.forEach((link) => {
-      if (link === activeLink) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+  const header = document.querySelector<HTMLElement>("[data-site-header]")!;
+  const nav = header.querySelector<HTMLElement>("nav")!;
+  const marker = nav.querySelector<HTMLElement>(".nav-underline")!;
+  const items = Array.from(nav.querySelectorAll("a"), link => ({
+    link,
+    section: document.getElementById(link.hash.slice(1))!,
+  })).filter(item => item.section);
+  const chapter = document.getElementById("kapitelwechsel");
+  let active: HTMLAnchorElement | undefined;
+
+  const alignMarker = () => {
+    marker.hidden = !active;
+    if (!active) return;
+    marker.style.transform = `translateX(${active.offsetLeft}px) scaleX(${active.offsetWidth})`;
+  };
+  const syncNavigation = () => {
+    const markerY = Math.max(header.offsetHeight + 16, innerHeight * .3);
+    const atBottom = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
+    const current = atBottom ? items.at(-1) : items.findLast(({ section }) => {
+      const start = section.id === "persoenlich" ? chapter ?? section : section;
+      return start.getBoundingClientRect().top <= markerY;
     });
-    siteHeader?.setAttribute("data-section-mode", activeLink.hash === "#persoenlich" || activeLink.hash === "#kontakt" ? "personal" : "professional");
+    header.classList.toggle("is-scrolled", scrollY > 12);
+    if (active === current?.link) return;
+    active?.removeAttribute("aria-current");
+    active = current?.link;
+    active?.setAttribute("aria-current", "location");
+    alignMarker();
   };
+  onScrollFrame(syncNavigation);
+  new ResizeObserver(alignMarker).observe(nav);
+  document.fonts.ready.then(alignMarker);
+  alignMarker();
 
-  if ("IntersectionObserver" in window) {
-    const navigationObserver = new IntersectionObserver(
-      (entries) => {
-        const active = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!active) return;
-        const match = observedSections.find(({ section }) => section === active.target);
-        if (match) setCurrentSection(match.link);
-      },
-      { rootMargin: "-18% 0px -62%", threshold: [0, 0.12, 0.4] },
-    );
-    observedSections.forEach(({ section }) => navigationObserver.observe(section));
-  }
-
-  sectionLinks.forEach((link) => link.addEventListener("click", () => setCurrentSection(link)));
-
-  const contactSection = document.getElementById("kontakt");
-  let contactScrollFrame = 0;
-  const syncMobileContact = () => {
-    contactScrollFrame = 0;
-    mobileContact?.classList.toggle("is-compact", window.scrollY > 96);
-  };
-
-  window.addEventListener("scroll", () => {
-    if (contactScrollFrame) return;
-    contactScrollFrame = window.requestAnimationFrame(syncMobileContact);
-  }, { passive: true });
-  syncMobileContact();
-
-  if (mobileContact && contactSection && "IntersectionObserver" in window) {
-    const contactObserver = new IntersectionObserver(
-      ([entry]) => mobileContact.classList.toggle("is-hidden", Boolean(entry?.isIntersecting)),
-      { threshold: 0.08 },
-    );
-    contactObserver.observe(contactSection);
+  for (const { link } of items) {
+    link.addEventListener("click", event => {
+      if (!event.detail || prefersReducedMotion()) return;
+      link.classList.add("is-tapped");
+      window.setTimeout(() => link.classList.remove("is-tapped"), 350);
+    });
   }
 </script>

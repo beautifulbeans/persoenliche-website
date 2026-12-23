@@ -1,9 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/thesis.css";
 import { profile } from "../data/profile";
 import { createThesisSchema } from "../data/structuredData";
 
-const pdfUrl = `../${profile.thesis.documentUrl.replace(/^\.\//, "")}#toolbar=0&navpanes=0&view=FitH`;
+const pdfUrl = `../${profile.thesis.documentUrl.replace(/^\.\//, "")}`;
 const siteUrl = Astro.site ?? new URL("https://fabianderagisch.com");
 const structuredData = createThesisSchema(siteUrl);
 ---
@@ -20,16 +21,16 @@ const structuredData = createThesisSchema(siteUrl);
         <p>Bachelorarbeit · Universität Passau · 2024</p>
         <h1>Kreative Synergien</h1>
       </div>
-      <span>Fabian Deragisch</span>
+      <a href={pdfUrl} target="_blank" rel="noopener noreferrer">PDF öffnen <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
     </header>
 
     <div class="reader-document">
-      <object data={pdfUrl} type="application/pdf" aria-label="Bachelorarbeit Kreative Synergien">
+      <object data={`${pdfUrl}#toolbar=0&navpanes=0&view=FitH`} type="application/pdf" aria-label="Bachelorarbeit Kreative Synergien">
         <div class="reader-fallback">
           <i class="ph ph-file-pdf" aria-hidden="true"></i>
           <h2>Die eingebettete Ansicht wird hier nicht unterstützt.</h2>
           <p>Du kannst die Bachelorarbeit stattdessen direkt im Browser öffnen.</p>
-          <a href={`../${profile.thesis.documentUrl.replace(/^\.\//, "")}`} target="_blank" rel="noreferrer">
+          <a href={pdfUrl} target="_blank" rel="noreferrer">
             PDF öffnen <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
           </a>
         </div>

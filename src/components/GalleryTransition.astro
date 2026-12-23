@@ -22,12 +22,13 @@
     window.addEventListener("pageshow", resetTransition);
 
     document.addEventListener("click", (event) => {
-      if (!(event instanceof MouseEvent) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.defaultPrevented || !event.detail || !(event instanceof MouseEvent) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (!(event.target instanceof Element)) return;
 
       const link = event.target.closest('a[href="/galerie/"], a[href="/galerie"]');
       if (!(link instanceof HTMLAnchorElement) || reducedMotion.matches) return;
       event.preventDefault();
+      if (transition.classList.contains("is-capturing")) return;
       resetTransition();
 
       try {

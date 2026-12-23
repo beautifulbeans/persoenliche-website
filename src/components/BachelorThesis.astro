@@ -1,4 +1,7 @@
 ---
+import { Image } from "astro:assets";
+import print from "../assets/thesis/synergien.png";
+import "../styles/thesis.css";
 import { profile } from "../data/profile";
 
 const { thesis } = profile;
@@ -6,68 +9,42 @@ const { thesis } = profile;
 
 <section class="thesis-section" id="arbeit" aria-labelledby="thesis-title">
   <div class="section-shell thesis-layout">
-    <div class="thesis-copy" data-reveal="left">
-      <h2 id="thesis-title">Bachelorarbeit: Kreative Synergien.</h2>
-      <p>{thesis.summary}</p>
-
-      <div class="thesis-meta" aria-label="Angaben zur Bachelorarbeit">
-        <div class="thesis-meta-facts">
-          <span><i class="ph ph-graduation-cap" aria-hidden="true"></i>B.A. Medien und Kommunikation</span>
-          <span><i class="ph ph-buildings" aria-hidden="true"></i>Universität Passau · 2024</span>
-        </div>
-        <a class="thesis-reader-link site-action site-action-secondary" href={thesis.readerUrl} aria-label="Bachelorarbeit in der Leseansicht öffnen">
-          <i class="ph ph-book-open-text" aria-hidden="true"></i>In der Leseansicht öffnen
-        </a>
-      </div>
+    <div class="thesis-copy">
+      <p class="publication-meta">Bachelorarbeit · Universität Passau · 2024</p>
+      <h2 id="thesis-title">Kreative Synergien</h2>
+      <p class="thesis-intro">Wie würden Künstler mit KI arbeiten?</p>
+      <p>Für meine Bachelorarbeit habe ich fünf Kunstschaffende interviewt. Zwei hatten schon mit KI gearbeitet. Alle fünf konnten sich vorstellen, sie künftig einzusetzen.</p>
+      <a class="thesis-reader-link site-action" href={thesis.readerUrl}>
+        Arbeit lesen <i class="ph ph-arrow-right" aria-hidden="true"></i>
+      </a>
     </div>
 
-    <article class="thesis-card" data-thesis-card data-reveal="scale">
+    <article class="thesis-card" data-thesis-card>
       <div class="thesis-card-inner" data-thesis-inner>
         <div class="thesis-card-face thesis-card-front" data-thesis-front>
-          <div class="thesis-artwork" aria-hidden="true">
-            <div class="thesis-organic-field">
-              <div class="thesis-organic-motion">
-                {Array.from({ length: 7 }, (_, index) => <span style={`--art-line: ${index}`}></span>)}
-              </div>
+          <div class="cover-paper" aria-hidden="true" translate="no">
+            <div class="thesis-cover-top">
+              <span>Fabian Deragisch</span>
+              <span>2024</span>
             </div>
-            <div class="thesis-system-field">
-              <div class="thesis-system-motion">
-                {Array.from({ length: 9 }, (_, index) => (
-                  <span style={`--art-line: ${index}; --art-phase: ${index % 3}`}></span>
-                ))}
-              </div>
-            </div>
-            <span class="thesis-intersection"></span>
+            <p class="thesis-cover-title">Kreative Synergien</p>
+            <p class="thesis-cover-subtitle">Die Zukunft der Zusammenarbeit<br />von KI und Künstlern</p>
+            <Image class="thesis-artwork" alt="" src={print} widths={[360, 640, 960]} sizes="(max-width: 46rem) 76vw, 29vw" loading="lazy" decoding="async" quality={90} />
+            <div class="thesis-cover-footer">Medien und Kommunikation</div>
           </div>
-
-          <div class="thesis-cover-top" aria-hidden="true">
-            <span>Bachelorarbeit</span>
-            <span>2024</span>
-          </div>
-
-          <div class="thesis-cover-copy">
-            <p>Medien und Kommunikation</p>
-            <h3>KI trifft <span>kreative Praxis.</span></h3>
-          </div>
-
-          <div class="thesis-cover-footer">
-            <span>Fabian Deragisch</span>
-            <button type="button" data-thesis-open aria-expanded="false">
-              Key Takeaways <i class="ph ph-arrow-clockwise" aria-hidden="true"></i>
-            </button>
-          </div>
+          <button type="button" class="site-action" data-thesis-open aria-expanded="false">
+            Erkenntnisse <i class="ph ph-arrow-clockwise" aria-hidden="true"></i>
+          </button>
         </div>
 
         <div class="thesis-card-face thesis-card-back" data-thesis-back aria-hidden="true" inert>
           <div class="thesis-back-heading">
-            <span><i class="ph ph-note-pencil" aria-hidden="true"></i>Die Arbeit in Kürze</span>
-            <h3>Was aus der Arbeit bleibt.</h3>
+            <h3>Die Arbeit in Kürze</h3>
           </div>
 
           <ol class="thesis-takeaway-list">
-            {thesis.takeaways.map((takeaway, index) => (
-              <li style={`--takeaway-index: ${index}`}>
-                <span aria-hidden="true"><i class:list={["ph", takeaway.icon]}></i></span>
+            {thesis.takeaways.map(takeaway => (
+              <li>
                 <div>
                   <h4>{takeaway.title}</h4>
                   <p>{takeaway.text}</p>
@@ -77,10 +54,7 @@ const { thesis } = profile;
           </ol>
 
           <div class="thesis-back-actions">
-            <a href={thesis.readerUrl}>
-              Arbeit lesen <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
-            </a>
-            <button type="button" data-thesis-close>
+            <button type="button" class="site-action" data-thesis-close>
               Vorderseite <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>
             </button>
           </div>

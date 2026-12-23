@@ -1,0 +1,321 @@
+---
+const hand = [
+  ["Q", "♥", "Dame Herz"],
+  ["A", "♣", "Ass Kreuz"],
+  ["10", "♦", "Zehn Karo"],
+  ["K", "♠", "König Pik"],
+  ["9", "♥", "Neun Herz"],
+] as const;
+---
+
+<article class="play-card cards-card" id="spielkarten">
+  <div class="cards-heading">
+    <h3>Spielkarten</h3>
+    <p class="cards-personal">Bei einer Runde Karten bin ich fast immer dabei. Am liebsten Durak, Neunerln oder Poker.</p>
+    <div class="card-game-switch content-choice" role="group" aria-label="Kartenspiel auswählen">
+      <button class="is-selected" type="button" data-card-game="durak" aria-pressed="true">Durak</button>
+      <button type="button" data-card-game="arschloch" aria-pressed="false">Arschloch</button>
+      <button type="button" data-card-game="neunern" aria-pressed="false">Neunerln</button>
+      <button type="button" data-card-game="poker" aria-pressed="false">Poker</button>
+    </div>
+    <p class="card-game-copy" aria-live="polite" data-card-game-copy>Angreifen, verteidigen, Trumpf im Blick behalten. Verloren hat, wer am Ende noch Karten hält.</p>
+    <div class="cards-launch">
+      <a class="cards-play-link site-action" href="/kartenspiele/?spiel=durak" target="_blank" rel="noopener" data-play-cards><span data-play-label>Durak starten</span><span class="sr-only">(neuer Tab)</span> <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+      <span>Spielbar gegen Bots</span>
+    </div>
+  </div>
+  <div class="cards-preview">
+    <div class="card-table" data-card-table role="group" aria-label="Bewegliche Spielkarten" aria-describedby="card-instructions">
+      {hand.map(([rank, suit, name]) => (
+        <button
+          class:list={["playing-card", { "is-red": suit === "♥" || suit === "♦" }]}
+          type="button" data-table-card data-rank={rank} data-suit={suit} aria-label={`${name} bewegen`}
+        >
+          <span aria-hidden="true" class="card-suit" data-suit={suit}></span>
+        </button>
+      ))}
+    </div>
+    <div class="cards-action-row">
+      <span class="card-table-hint" id="card-instructions">Karten ziehen oder mit den Pfeiltasten bewegen</span>
+      <button class="play-card-action site-action site-action-secondary" type="button" data-draw-card>
+        Neu mischen <i class="ph ph-arrows-clockwise" aria-hidden="true"></i>
+      </button>
+      <p class="sr-only" aria-live="polite" data-card-status>Die Karten können bewegt oder neu gemischt werden.</p>
+    </div>
+  </div>
+</article>
+
+<script>
+  import { animateContentSwap, prefersReducedMotion, setPressedState } from "../scripts/motion";
+
+  const cardGames = {
+    durak: ["Durak", "Angreifen, verteidigen, Trumpf im Blick behalten. Verloren hat, wer am Ende noch Karten hält."],
+    arschloch: ["Arschloch", "Einzelkarten, Paare oder Drillinge überbieten. Wer zuerst alle Karten loswird, gewinnt."],
+    neunern: ["Neunerln", "7 zieht zwei, 8 setzt aus, 9 wünscht eine Farbe. Gleiche Farbe oder gleicher Wert – und die Hand zuerst leeren."],
+    poker: ["Poker", "Wahrscheinlichkeit, Timing und die Frage, was die anderen aus wenigen Informationen machen."],
+  } as const;
+  const cardGameButtons = document.querySelectorAll<HTMLButtonElement>("[data-card-game]");
+  const cardGameCopy = document.querySelector<HTMLElement>("[data-card-game-copy]");
+  cardGameButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.cardGame as keyof typeof cardGames;
+      const game = cardGames[key];
+      if (!game) return;
+      setPressedState(cardGameButtons, button);
+      const playLink = document.querySelector<HTMLAnchorElement>("[data-play-cards]");
+      if (playLink) {
+        playLink.href = `/kartenspiele/?spiel=${key}`;
+        const playLabel = playLink.querySelector<HTMLElement>("[data-play-label]");
+        if (playLabel) playLabel.textContent = `${game[0]} starten`;
+      }
+      animateContentSwap([cardGameCopy], () => {
+        if (cardGameCopy) cardGameCopy.textContent = game[1];
+      });
+    });
+  });
+
+  const drawButton = document.querySelector<HTMLButtonElement>("[data-draw-card]");
+  const cardTable = document.querySelector<HTMLElement>("[data-card-table]");
+  const tableCards = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-table-card]"));
+  const cardStatus = document.querySelector<HTMLElement>("[data-card-status]");
+  const tableLayout = [
+    { x: .073, y: .60, rotation: -18 },
+    { x: .276, y: .415, rotation: -9 },
+    { x: .491, y: .35, rotation: 0 },
+    { x: .715, y: .415, rotation: 9 },
+    { x: .927, y: .60, rotation: 18 },
+  ];
+  const deck = [
+    ["A", "♠"], ["K", "♣"], ["Q", "♥"], ["J", "♦"], ["10", "♠"],
+    ["9", "♥"], ["8", "♣"], ["7", "♦"], ["A", "♥"], ["K", "♠"],
+    ["Q", "♣"], ["J", "♥"], ["10", "♦"],
+  ] as const;
+  const suitNames: Record<string, string> = { "♠": "Pik", "♣": "Kreuz", "♥": "Herz", "♦": "Karo" };
+  let cardLayer = 10;
+  let shuffleRun = 0;
+  let isShuffling = false;
+
+  // Ignore decorative CSS transitions when taking over an unfinished deal.
+  const tableAnimations = (card: HTMLElement) =>
+    card.getAnimations().filter(motion => !("transitionProperty" in motion));
+
+  const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+  const cardTransform = (x: number, y: number, rotation: number) =>
+    `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg)`;
+
+  const setCardPosition = (card: HTMLButtonElement, x: number, y: number, rotation: number) => {
+    card.dataset.cardX = String(x);
+    card.dataset.cardY = String(y);
+    card.dataset.cardRotation = String(rotation);
+    card.style.transform = cardTransform(x, y, rotation);
+  };
+
+  const getTablePositions = () => {
+    if (!cardTable || !tableCards.length) return [];
+    const cardWidth = tableCards[0]?.offsetWidth ?? 0;
+    const cardHeight = tableCards[0]?.offsetHeight ?? 0;
+    const availableX = Math.max(0, cardTable.clientWidth - cardWidth);
+    const availableY = Math.max(0, cardTable.clientHeight - cardHeight);
+    return tableLayout.map((position) => ({
+      x: position.x * availableX,
+      y: position.y * availableY,
+      rotation: position.rotation,
+    }));
+  };
+
+  const layoutTableCards = () => {
+    if (isShuffling) return;
+    const positions = getTablePositions();
+    tableCards.forEach((card, index) => {
+      if (card.classList.contains("is-dragging")) return;
+      tableAnimations(card).forEach(motion => motion.cancel());
+      const position = positions[index];
+      if (position) setCardPosition(card, position.x, position.y, position.rotation);
+    });
+  };
+
+  const updateCardFace = (card: HTMLButtonElement, rank: string, suit: string) => {
+    const center = card.querySelector<HTMLElement>(".card-suit");
+    if (center) center.dataset.suit = suit;
+    card.dataset.rank = rank;
+    card.dataset.suit = suit;
+    card.classList.toggle("is-red", suit === "♥" || suit === "♦");
+    card.setAttribute("aria-label", `${rank} ${suitNames[suit] ?? suit} bewegen`);
+  };
+
+  tableCards.forEach((card) => {
+    let pointerId: number | null = null;
+    let startX = 0;
+    let startY = 0;
+    let originX = 0;
+    let originY = 0;
+    let velocityX = 0;
+    let velocityY = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let lastTime = 0;
+
+    card.addEventListener("pointerdown", (event) => {
+      if (isShuffling || pointerId !== null || (event.pointerType === "mouse" && event.button !== 0)) return;
+      // Take over the current position when a moving card is caught mid-flight.
+      if (tableAnimations(card).length) {
+        const pose = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+        tableAnimations(card).forEach(motion => motion.cancel());
+        setCardPosition(card, pose.m41, pose.m42, Math.atan2(pose.b, pose.a) * 180 / Math.PI);
+      }
+      velocityX = velocityY = 0;
+      pointerId = event.pointerId;
+      startX = lastX = event.clientX;
+      startY = lastY = event.clientY;
+      lastTime = performance.now();
+      originX = Number(card.dataset.cardX ?? 0);
+      originY = Number(card.dataset.cardY ?? 0);
+      cardLayer += 1;
+      card.style.zIndex = String(cardLayer);
+      card.classList.add("is-dragging");
+      card.setPointerCapture(event.pointerId);
+    });
+
+    card.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== pointerId || !cardTable) return;
+      const now = performance.now();
+      const elapsed = Math.max(1, now - lastTime);
+      velocityX = (event.clientX - lastX) / elapsed;
+      velocityY = (event.clientY - lastY) / elapsed;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastTime = now;
+      const maxX = Math.max(0, cardTable.clientWidth - card.offsetWidth);
+      const maxY = Math.max(0, cardTable.clientHeight - card.offsetHeight);
+      const margin = Math.min(maxX / 2, maxY / 2, card.offsetWidth * .19);
+      const x = clamp(originX + event.clientX - startX, margin, maxX - margin);
+      const y = clamp(originY + event.clientY - startY, margin, maxY - margin);
+      const rotation = Number(card.dataset.cardRotation ?? 0) + clamp((event.clientX - startX) * 0.035, -7, 7);
+      card.style.transform = cardTransform(x, y, rotation);
+      card.dataset.cardX = String(x);
+      card.dataset.cardY = String(y);
+    });
+
+    const finishDrag = (event: PointerEvent, useMomentum: boolean) => {
+      if (event.pointerId !== pointerId || !cardTable) return;
+      const maxX = Math.max(0, cardTable.clientWidth - card.offsetWidth);
+      const maxY = Math.max(0, cardTable.clientHeight - card.offsetHeight);
+      const currentX = Number(card.dataset.cardX ?? 0);
+      const currentY = Number(card.dataset.cardY ?? 0);
+      const rotation = Number(card.dataset.cardRotation ?? 0);
+      const margin = Math.min(maxX / 2, maxY / 2, card.offsetWidth * .19);
+      const coast = useMomentum && !prefersReducedMotion() && performance.now() - lastTime < 90;
+      const targetX = clamp(currentX + (coast ? velocityX * 90 : 0), margin, maxX - margin);
+      const targetY = clamp(currentY + (coast ? velocityY * 90 : 0), margin, maxY - margin);
+      const targetRotation = clamp(rotation + (coast ? velocityX * 3 : 0), -18, 18);
+      const from = card.style.transform;
+      setCardPosition(card, targetX, targetY, targetRotation);
+      card.classList.remove("is-dragging");
+      if (!prefersReducedMotion()) {
+        card.animate(
+          [{ transform: from }, { transform: card.style.transform }],
+          { duration: 440, easing: "cubic-bezier(.15,.82,.22,1)" },
+        );
+      }
+      pointerId = null;
+    };
+
+    card.addEventListener("pointerup", (event) => finishDrag(event, true));
+    card.addEventListener("pointercancel", (event) => finishDrag(event, false));
+    card.addEventListener("lostpointercapture", (event) => finishDrag(event, false));
+    card.addEventListener("focus", () => { card.style.zIndex = String(++cardLayer); });
+    card.addEventListener("click", event => {
+      if (isShuffling || event.detail !== 0) return;
+      card.style.zIndex = String(++cardLayer);
+      if (!prefersReducedMotion()) card.animate(
+        [{scale: 1}, {scale: 1.05, offset: .36}, {scale: 1}],
+        {duration: 300, easing: "ease-out"},
+      );
+    });
+    card.addEventListener("keydown", (event) => {
+      const directions: Record<string, [number, number]> = {
+        ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10],
+      };
+      const direction = directions[event.key];
+      if (!direction || !cardTable || isShuffling || pointerId !== null) return;
+      tableAnimations(card).forEach(motion => motion.cancel());
+      event.preventDefault();
+      const maxX = Math.max(0, cardTable.clientWidth - card.offsetWidth);
+      const maxY = Math.max(0, cardTable.clientHeight - card.offsetHeight);
+      const margin = Math.min(maxX / 2, maxY / 2, card.offsetWidth * .19);
+      setCardPosition(
+        card,
+        clamp(Number(card.dataset.cardX ?? 0) + direction[0], margin, maxX - margin),
+        clamp(Number(card.dataset.cardY ?? 0) + direction[1], margin, maxY - margin),
+        Number(card.dataset.cardRotation ?? 0),
+      );
+    });
+  });
+
+  drawButton?.addEventListener("click", async () => {
+    if (!cardTable || isShuffling || cardTable.querySelector(".is-dragging")) return;
+    tableCards.forEach(card => tableAnimations(card).forEach(motion => motion.cancel()));
+    const currentRun = ++shuffleRun;
+    isShuffling = true;
+    drawButton.setAttribute("aria-disabled", "true");
+    const positions = getTablePositions();
+    const centerX = Math.max(0, (cardTable.clientWidth - (tableCards[0]?.offsetWidth ?? 0)) / 2);
+    const centerY = Math.max(0, (cardTable.clientHeight - (tableCards[0]?.offsetHeight ?? 0)) / 2);
+    const centerTransform = cardTransform(centerX, centerY, 0);
+    const shuffledDeck = [...deck];
+    for (let index = shuffledDeck.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [shuffledDeck[index], shuffledDeck[swapIndex]] = [shuffledDeck[swapIndex], shuffledDeck[index]];
+    }
+
+    if (!prefersReducedMotion()) {
+      const gather = tableCards.map((card, index) => card.animate(
+        [{ transform: card.style.transform }, { transform: centerTransform }],
+        { duration: 260, delay: index * 28, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" },
+      ));
+      await Promise.allSettled(gather.map((animation) => animation.finished));
+    }
+    if (currentRun !== shuffleRun) return;
+
+    tableCards.forEach((card, index) => {
+      const [rank, suit] = shuffledDeck[index];
+      updateCardFace(card, rank, suit);
+      setCardPosition(card, centerX, centerY, 0);
+      card.style.zIndex = String(index + 1);
+    });
+
+    if (!prefersReducedMotion()) {
+      const deal = tableCards.map((card, index) => {
+        const position = positions[index];
+        const destination = position ? cardTransform(position.x, position.y, position.rotation) : centerTransform;
+        return card.animate(
+          [{ transform: centerTransform }, { transform: destination }],
+          { duration: 420, delay: index * 38, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" },
+        );
+      });
+      await Promise.allSettled(deal.map((animation) => animation.finished));
+    }
+
+    if (currentRun !== shuffleRun) return;
+    tableCards.forEach(card => tableAnimations(card).forEach(motion => motion.cancel()));
+    if (cardStatus) cardStatus.textContent = "Karten neu gemischt.";
+    drawButton.removeAttribute("aria-disabled");
+    isShuffling = false;
+    layoutTableCards();
+  });
+
+  const settleDeal = () => {
+    if (!isShuffling) return;
+    shuffleRun++;
+    isShuffling = false;
+    drawButton?.removeAttribute("aria-disabled");
+    tableCards.forEach(card => tableAnimations(card).forEach(motion => motion.cancel()));
+    layoutTableCards();
+  };
+  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", settleDeal);
+  drawButton?.addEventListener("keydown", event => { if (event.key === "Escape") settleDeal(); });
+  if (cardTable && tableCards.length) {
+    requestAnimationFrame(layoutTableCards);
+    new ResizeObserver(() => requestAnimationFrame(layoutTableCards)).observe(cardTable);
+  }
+</script>

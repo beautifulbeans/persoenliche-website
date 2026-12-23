@@ -53,7 +53,8 @@
   .cg-board[data-kind=durak]:has(.cg-table-group:nth-child(4)) .cg-table-cards .cg-card-corner-bottom { display:none; }
 }
 /* Physical table objects carry the information; secondary explanations live in the rules. */
-.cg-heading,.cg-brand small,.cg-footer,.cg-level { display:none; }
+.cg-brand small,.cg-footer,.cg-level { display:none; }
+.cg-shell .cg-heading { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .cg-game-tabs { margin-bottom:20px; }
 .cg-table-meta { bottom:62px; pointer-events:none; }
 .cg-table-group>p { display:none; }
@@ -132,7 +133,7 @@
 .cg-stock:has(.cg-trump)::after { content:'Trumpf'; position:absolute; bottom:-8px; right:55px; font-size:9px; color:#b9cbb4; }
 @media(max-width:700px) { .cg-stock .cg-trump { right:22px; top:0; }.cg-stock:has(.cg-trump)::after { right:30px; bottom:-5px; font-size:8px; } }
 /* Brief, contextual table talk follows the player who actually took the action. */
-.cg-speech { position:absolute; z-index:15; left:calc(100% + 10px); top:-9px; width:max-content; max-width:132px; padding:10px 13px; border-radius:13px 13px 13px 3px; background:#f6edda; color:#24372e; box-shadow:0 5px 15px #001b2440; font-size:12px; line-height:1.35; font-weight:550; animation:cg-bubble-in 320ms cubic-bezier(.22,.75,.22,1) both; }
+.cg-speech { position:absolute; z-index:15; left:calc(100% + 10px); top:0; width:max-content; max-width:132px; padding:10px 13px; border-radius:13px 13px 13px 3px; background:#f6edda; color:#24372e; box-shadow:0 5px 15px #001b2440; font-size:12px; line-height:1.35; font-weight:550; animation:cg-bubble-in 320ms cubic-bezier(.22,.75,.22,1) both; }
 .cg-speech::before { content:''; position:absolute; left:-5px; bottom:6px; width:10px; height:10px; transform:rotate(45deg); background:inherit; }
 .cg-speech[data-voice="1"] { background:#f2e7ce; color:#49392d; }
 .cg-speech[data-voice="2"] { background:#e3eaf3; color:#28384d; }
@@ -193,7 +194,7 @@
 @keyframes cg-confetti { 0% { opacity:0; transform:translate3d(0,-8px,0) rotate(0deg) scale(.7); } 18% { opacity:1; } 100% { opacity:0; transform:translate3d(var(--drift),175px,0) rotate(310deg) scale(1); } }
 .cg-result:has(.cg-showdown-summary) { overflow:auto; }
 @media(max-width:700px) {
-  .cg-speech { left:calc(100% + 6px); max-width:93px; top:-13px; font-size:10px; padding:7px 9px; }
+  .cg-speech { left:calc(100% + 6px); max-width:93px; top:1px; font-size:10px; padding:7px 9px; }
   .cg-opponents[data-players="4"] [data-seat="2"] .cg-speech { right:calc(100% + 6px); }
   .cg-stock:has(.cg-trump) { width:112px; height:85px; right:3%; top:46%; gap:12px; }
   .cg-stock .cg-trump { right:auto;top:auto; }.cg-stock .cg-trump .cg-card { --card-w:50px; }.cg-stock .cg-trump small { font-size:9px; }

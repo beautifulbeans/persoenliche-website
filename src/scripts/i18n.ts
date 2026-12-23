@@ -15,6 +15,9 @@ const translations: Record<string, string> = {
   "Beruf": "Work",
   "Studium": "Studies",
   "Privat": "Personal",
+  "FD, Status öffnen": "FD, open status",
+  "FD, Status schließen": "FD, close status",
+  "(neuer Tab)": "(new tab)",
   "Zurück": "Back",
   "Zur Website": "Back to website",
   "Öffnen": "Open",
@@ -74,17 +77,48 @@ const translations: Record<string, string> = {
     "Idea and direction: Fabian. Built in pair programming with Codex.",
   "Von mir gedacht, mit Codex gebaut.": "Conceived by me, built with Codex.",
 
+
   // Timeline and education
+  "Studium und Schule": "Education",
+  "Stationen im Werdegang": "Career and education timeline",
+  "Landkreis Passau": "Passau district",
+  "Externe Kommunikation und Marketing": "External communications and marketing",
+  "Worauf ich bei Kampagnen achte": "What I look for in a campaign",
+  "Analyse, CRM und Gestaltung": "Analytics, CRM and design",
+  "Website und Kampagnen": "Website and campaigns",
+  "Für unsere Reisekampagnen stimme ich die Inhalte ab und pflege die Seiten im Magnolia CMS.":
+    "I coordinate content for our travel campaigns and maintain the pages in Magnolia CMS.",
+  "Mit SISTRIX und der Google Search Console verfolge ich unsere Platzierungen bei Google. Auch die Sichtbarkeit in KI-Suchsystemen gehört zu meinen Aufgaben.":
+    "I use SISTRIX and Google Search Console to track our Google rankings. I also monitor our visibility in AI search tools.",
+  "Ich erstelle und versende Newsletter, pflege die Verteiler und werte aus, welche Inhalte gut ankommen.":
+    "I write and send newsletters, maintain our mailing lists and analyse which content resonates with readers.",
+  "In Adobe Analytics untersuche ich, welche Seiten und Links häufig aufgerufen werden. Für unsere Berichte wähle ich die passenden Kennzahlen aus.":
+    "I use Adobe Analytics to identify the pages people visit and the links they follow. I select the metrics for our reports.",
+  "Suchmaschinenoptimierung": "Search engine optimisation",
+  "Ich beobachte Google-Updates, prüfe die technische Website-Qualität und leite daraus konkrete SEO-Maßnahmen ab.": "I follow Google updates, review site health and put my findings into practice through specific SEO improvements.",
+  "Kundenkonto": "Customer accounts",
+  "Für Mailings in Microsoft Dynamics bilde ich Zielgruppen aus Kundendaten. Ich arbeite auch an der Kommunikation rund ums Kundenkonto mit.":
+    "I use customer data to segment audiences for mailings in Microsoft Dynamics. I also help shape communications about customer accounts.",
+  "Digitale Werbemittel": "Digital advertising",
+  "Ich gestalte Kampagnensujets und stimme die digitalen Werbemittel mit den beteiligten Fachbereichen ab.": "I design campaign visuals and coordinate the digital advertising assets with the teams involved.",
+  "Web und Print": "Web and print",
+  "Ich betreute die Websites der Kliniken, schrieb Beiträge für Social Media und gestaltete Flyer und Plakate.": "I looked after the clinics’ websites, wrote social media posts and designed flyers and posters.",
+  "Personal und Kommunikation": "Recruitment and communications",
+  "Neben der Planung von Stellenanzeigen war ich an der Entwicklung einer internen Mitarbeiter-App beteiligt.": "I planned job advertisements and helped develop an internal app for employees.",
+
+  "Werdegang": "Experience",
+  "Für ChatGPT Ads erstelle ich die Werbesujets und verteile das Kampagnenbudget.":
+    "I create ad visuals and allocate the campaign budget for ChatGPT Ads.",
   "Mein Weg bisher": "My journey so far",
   "Beruf und Studium.": "Work and studies.",
   "Marketing und Kommunikation": "Marketing and communications",
   "Marketing und E-Commerce": "Marketing and e-commerce",
   "Studium, Schule und Abschlussarbeit": "Studies, school, and thesis",
-  "August 2024 - heute": "August 2024 - present",
-  "August 2024 - September 2026": "August 2024 - September 2026",
+  "August 2024 – heute": "August 2024 – present",
+  "August 2024 – September 2026": "August 2024 – September 2026",
   "Seit Oktober 2026": "Since October 2026",
-  "März 2022 - Februar 2024": "March 2022 - February 2024",
-  "Oktober 2020 - Mai 2024": "October 2020 - May 2024",
+  "März 2022 – Februar 2024": "March 2022 – February 2024",
+  "Oktober 2020 – Mai 2024": "October 2020 – May 2024",
   "Juni 2019": "June 2019",
   "Zentrale Anlaufstelle für Website-Content und operative Kampagnenumsetzung.":
     "Main point of contact for website content and day-to-day campaign execution.",
@@ -119,20 +153,20 @@ const translations: Record<string, string> = {
   "Stellenanzeigen und Mitarbeiterkommunikation": "Job postings and employee communications",
   "Mitwirkung an einer Mitarbeiter-Info-App": "Contributing to an employee information app",
   "Marketingpraxis im Studium": "Hands-on marketing during my studies",
-  "Während meines Bachelorstudiums arbeitete ich als Werkstudent in der externen Kommunikation und im Marketing.":
-    "During my bachelor's degree, I worked as a student employee in external communications and marketing.",
+  "Bei Stellenausschreibungen entschied die gesuchte Berufsgruppe mit darüber, wo wir eine Anzeige schalteten.":
+    "The role we were recruiting for helped determine where we placed each job ad.",
   "Recruiting": "Recruiting",
-  "Stellenanzeigen für Printmedien, Indeed, Ärztestellen und weitere passende Kanäle planen und publizieren.":
-    "Planning and publishing job advertisements for print media, Indeed, medical job boards, and other suitable channels.",
+  "Ich plante und veröffentlichte Stellenanzeigen in Printmedien, auf Indeed und bei Ärztestellen.":
+    "I planned and published vacancies in print, on Indeed and on Ärztestellen.",
   "Budget": "Budget",
-  "Geeignete Medien auswählen und bei der Schaltung von Stellenanzeigen mit einem festen Budget arbeiten.":
-    "Selecting suitable media and working within a fixed budget when placing job advertisements.",
+  "Je nach Stelle wählte ich aus, in welchen Medien sich eine Anzeige im Rahmen des Budgets lohnte.":
+    "For each vacancy, I chose where to advertise within the available budget.",
   "Website und SEO": "Website and SEO",
-  "Seiten und Unterseiten erstellen, Inhalte pflegen und erste SEO-Aufgaben übernehmen.":
-    "Creating pages and subpages, maintaining content, and taking on initial SEO tasks.",
+  "Ich legte neue Seiten für die Kliniken an, hielt die Inhalte aktuell und übernahm erste SEO-Aufgaben.":
+    "I created pages for the hospitals, kept their content up to date and took on my first SEO tasks.",
   "Mitarbeiter-App": "Employee app",
-  "An Layout, Inhalten und Funktionen einer internen Mitarbeiter-Info-App mitarbeiten.":
-    "Contributing to the layout, content, and features of an internal employee information app.",
+  "Bei der App für die Beschäftigten arbeitete ich am Layout, an den Inhalten und an den Funktionen mit.":
+    "I contributed to the layout, content and features of the staff app.",
   "Mitarbeiter im Marketing und E-Commerce": "Marketing & E-Commerce Associate",
   "Specialist E-Commerce": "E-Commerce Specialist",
   "Rollen bei DERTOUR Austria, neueste zuerst": "Roles at DERTOUR Austria, newest first",
@@ -157,13 +191,15 @@ const translations: Record<string, string> = {
   "Ergänzende Grundlagen aus Wirtschaft und Informatik.": "Additional foundations in business and computer science.",
   "Abschlussarbeit über die Zusammenarbeit von KI und Kunst, mit Blick auf Potenziale und kritische Fragen.":
     "A thesis on collaboration between AI and art, examining both its potential and its critical questions.",
-  "Davor: BAE": "Before that: BAE",
+  "Vor dem Wechsel":
+    "Before switching programmes",
   "2019 begann ich mit Business Administration & Economics und wechselte nach zwei Semestern zu Medien und Kommunikation.":
     "I began studying Business Administration & Economics in 2019 before switching to Media and Communication after two semesters.",
-  "Bachelor of Arts · Abschluss 2024": "Bachelor of Arts · Graduated in 2024",
+  "Bachelor of Arts · Abschlussnote 2,3":
+    "Bachelor of Arts · Final grade 2.3 (German scale)",
   "Universität Passau": "University of Passau",
-  "Bachelorstudium mit Schwerpunkten in Medien, Kommunikation und digitaler Öffentlichkeit. 2024 mit der Gesamtnote 2,3 abgeschlossen.":
-    "Bachelor's degree focused on media, communication, and the digital public sphere. Graduated in 2024 with an overall German grade of 2.3.",
+  "In Passau habe ich mich mit Medien und digitaler Öffentlichkeit beschäftigt. Dazu kamen Kurse in Wirtschaft und Informatik.":
+    "In Passau I studied media and the digital public sphere, alongside courses in business and computer science.",
   "Abitur": "German Abitur",
   "Allgemeine Hochschulreife": "General university entrance qualification",
   "Schulabschluss am Auersperg-Gymnasium Passau": "Graduated from Auersperg-Gymnasium Passau",
@@ -187,17 +223,20 @@ const translations: Record<string, string> = {
   "Arbeit lesen": "Read thesis",
   "Vorderseite": "Front",
   "Herangehensweise": "Approach",
-  "Literatur zu Kreativität, KI, Urheberrecht und drei konkreten Tools trifft auf fünf leitfadengestützte Experteninterviews und eine qualitative Inhaltsanalyse mit MAXQDA.":
-    "Research on creativity, AI, copyright, and three specific tools is combined with five semi-structured expert interviews and a qualitative content analysis in MAXQDA.",
-  "Ko-Kreativität statt Ersatz": "Co-creativity instead of replacement",
-  "Das stärkste Zukunftsmodell ist die Zusammenarbeit: KI gibt Impulse und erleichtert Schritte, während Menschen Bedeutung, Auswahl und Richtung bestimmen.":
-    "The strongest model for the future is collaboration: AI provides impulses and simplifies steps, while people determine meaning, selection, and direction.",
-  "Neue kreative Zugänge": "New creative pathways",
-  "Schnelleres Experimentieren, stärker individualisierte Ergebnisse und ein einfacherer Einstieg können neue Formen von Kunst und neues Interesse daran ermöglichen.":
-    "Faster experimentation, more individual results, and lower barriers to entry can enable new forms of art and spark fresh interest in it.",
-  "Die kritische Seite": "The critical side",
-  "Urheberrecht, Kennzeichnung und Trainingsdaten bleiben ebenso offen wie Missbrauch, Leistungsdruck und die Frage, ob Einzigartigkeit und Emotion verloren gehen.":
-    "Copyright, disclosure, and training data remain unresolved, as do misuse, performance pressure, and the question of whether uniqueness and emotion may be lost.",
+  "Ich habe drei KI-Werkzeuge vorgestellt und fünf Interviews mit Kunstschaffenden in MAXQDA ausgewertet.":
+    "I introduced three AI tools and used MAXQDA to analyse five interviews with artists.",
+  "Zufall als Impuls":
+    "Creative accidents",
+  "Gerade wenn die KI etwas Unerwartetes liefert, kann daraus die Idee für den nächsten Entwurf entstehen.":
+    "An unexpected result from an AI tool can spark the idea for the next draft.",
+  "Ein Werk, viele Varianten":
+    "One work, many variations",
+  "Die Befragten sahen eine Chance darin, ein Werk an die Interessen der Menschen anzupassen, die es betrachten.":
+    "The artists saw potential in adapting a work to the interests of the people viewing it.",
+  "Was sichtbar bleiben soll":
+    "Making AI use clear",
+  "Allen fünf war wichtig, dass der Einsatz von KI erkennbar ist. Mehrere wünschten sich besseren Schutz vor Kopien.":
+    "All five wanted AI-assisted work to be clearly labelled. Several called for better protection against copying.",
   "Die Untersuchung im Überblick": "The study at a glance",
   "Thema": "Topic",
   "Methode": "Method",
@@ -211,6 +250,12 @@ const translations: Record<string, string> = {
   "Auswertung": "Analysis",
   "Fazit": "Conclusion",
   "Quellen": "Sources",
+
+  "Wie würden Künstler mit KI arbeiten?":
+    "How would artists use AI in their work?",
+  "Für meine Bachelorarbeit habe ich fünf Kunstschaffende interviewt. Zwei hatten schon mit KI gearbeitet. Alle fünf konnten sich vorstellen, sie künftig einzusetzen.":
+    "For my bachelor’s thesis, I interviewed five artists. Two had already worked with AI. All five were open to using it in the future.",
+  "Erkenntnisse": "Findings",
 
   // Personal section: photography, tea, vinyl, cards
   "Fotografie": "Photography",
@@ -231,7 +276,8 @@ const translations: Record<string, string> = {
   "Spiegellos": "Mirrorless",
   "Kamerafakt auswählen": "Choose a camera fact",
   "Galerie öffnen": "Open gallery",
-  "Gespeichert": "Saved",
+  "Ausgelöst": "Shutter released",
+  "Kamera ausgelöst. Es wurde kein Foto gespeichert.": "Shutter released. No photo was saved.",
   "Fotogalerie steuern": "Gallery controls",
   "Vorheriges Foto": "Previous photo",
   "Nächstes Foto": "Next photo",
@@ -247,6 +293,7 @@ const translations: Record<string, string> = {
   "Kamera schließen": "Close camera",
   "Kameramodul": "Camera module",
   "Kamera": "Camera",
+  "Kamera: Fujifilm": "Camera: Fujifilm",
   "Auslösen": "Take photo",
   "Bild aufnehmen": "Take photo",
   "Noch kein Foto aufgenommen.": "No photo taken yet.",
@@ -275,7 +322,10 @@ const translations: Record<string, string> = {
   "Tipp zum Aufguss": "Brewing tip",
   "Mit etwa 75 bis 80 °C aufgießen und ruhig ein zweites oder drittes Mal Wasser nachgießen.":
     "Brew at around 75 to 80°C, then feel free to infuse the leaves a second or third time.",
-  "Nächste Teesorte ansehen": "View the next tea",
+  "Tee einschenken und Sorte wechseln": "Pour tea and change the variety",
+  "Meist ist es chinesischer Sencha. Lose Blätter, eine ganze Kanne und mehrere Aufgüsse.": "Usually Chinese Sencha. Loose leaves, a full pot and several infusions.",
+  "Zu diesem Tee greife ich fast jeden Tag.": "The tea I reach for almost every day.",
+  "Der geröstete Reis gibt dem Grüntee eine warme, milde Note.": "Roasted rice gives this green tea a mild, warm flavour.",
   "Jasmin-Grüntee": "Jasmine green tea",
   "Floral": "Floral",
   "Duftig, leicht, weich": "Fragrant, light, soft",
@@ -292,28 +342,28 @@ const translations: Record<string, string> = {
   "Ein kleines Ritual zwischen Alltag und Ruhe.": "A small ritual between everyday life and a quiet moment.",
   "Tee-Reise starten": "Start the tea journey",
   "Musik": "Music",
-  "Musik, manchmal mit Seitenwechsel.": "Music, sometimes with a side change.",
+  "Musik, manchmal mit Seitenwechsel.": "Some albums deserve both sides.",
   "Plattenspieler starten oder stoppen": "Start or stop the turntable",
   "Durch die Platten blättern": "Browse records",
   "Vorherige Platten anzeigen": "Show previous records",
   "Weitere Platten anzeigen": "Show more records",
   "Album auswählen": "Choose an album",
-  "Musik gehört bei mir eigentlich immer dazu. Meistens über Spotify, manchmal auf Vinyl. An Platten mag ich, dass ich bei einem Album eher dranbleibe und genauer zuhöre. Gerade bei Konzeptalben macht das Spaß.":
-    "Music is almost always part of my day. Usually through Spotify, sometimes on vinyl. Records make me stay with an album and listen more closely, which is especially rewarding with concept albums.",
+  "Meistens läuft bei mir Spotify. Wenn ich eine Platte auflege, höre ich das Album in der Regel von Anfang bis Ende. Gerade bei Konzeptalben mag ich das.":
+    "I usually listen on Spotify. When I put on a record, I tend to play the whole album from start to finish. I especially like that about concept albums.",
   "Auf Spotify hören": "Listen on Spotify",
   "Meine Favoriten": "My favourites",
   "Platten auswählen": "Choose a record",
   "Spiele ich gern": "I enjoy playing",
   "Spielkarten": "Playing cards",
   "Bei einer Runde Karten bin ich fast immer dabei. Am liebsten Durak, Neunerln oder Poker.":
-    "I am almost always up for a round of cards—especially Durak, Neunerln, or Poker.",
+    "I’m almost always up for a game of cards. My favourites are Durak, Neunerln and poker.",
   "Angreifen, verteidigen, Trumpf im Blick behalten. Verloren hat, wer am Ende noch Karten hält.":
     "Attack, defend, and keep an eye on trumps. Whoever is left holding cards loses.",
   "Spielbar gegen Bots": "Play against bots",
   "Vier Spiele": "Four games",
   "Eine echte Runde starten": "Start a real round",
   "Gegen taktische Bots · ohne Anmeldung": "Against tactical bots · no sign-up",
-  "Karten anfassen und verschieben": "Pick up and move the cards",
+  "Karten ziehen oder mit den Pfeiltasten bewegen": "Drag the cards or move them with the arrow keys",
   "Kartenspiel auswählen": "Choose a card game",
   "Durak starten": "Start Durak",
   "Arschloch starten": "Start President",
@@ -336,6 +386,34 @@ const translations: Record<string, string> = {
 
   // Gallery
   "Galerie": "Gallery",
+  "Dia-Magazin": "Slide tray",
+  "GALERIE": "GALLERY",
+  "Blick von oben in den Innenhof des Mercado dos Lavradores in Funchal, eingerahmt von roten Bougainvilleen":
+    "Overhead view of the Mercado dos Lavradores courtyard in Funchal, framed by red bougainvillea",
+  "Warm beleuchtete Flugzeugfenster während des Sonnenuntergangs": "Aeroplane windows glowing in the setting sun",
+  "Irgendwo über den Wolken": "Somewhere above the clouds",
+  "Unscharfe Schwarz-Weiß-Nahaufnahme eines Gesichts mit zwei runden Lichtpunkten":
+    "Out-of-focus black and white close-up of a face with two circles of light",
+  "Schwarzweiß": "Black and white",
+  "Ohne Spiegel gelangt das Licht direkt zum Sensor. Der elektronische Sucher kann Belichtung, Weißabgleich und Farblook deshalb schon vor der Aufnahme zeigen.":
+    "Without a mirror, light reaches the sensor directly. The electronic viewfinder previews the exposure, white balance and colours before I take the photo.",
+  "Die X-T30 III bietet 20 Filmsimulationen. Drei eigene Rezepte lassen sich zusätzlich auf FS1 bis FS3 am Film-Simulationsrad speichern.":
+    "The X-T30 III offers 20 film simulations. Three custom recipes can also be saved to FS1 through FS3 on the film simulation dial.",
+  "Widerstand setzt nicht nur an den Muskeln, sondern auch an den Knochen einen Trainingsreiz.":
+    "Resistance training puts both muscles and bones to work.",
+  "Nervensystem": "Nervous system",
+  "Kraft ist auch Koordination: Das Nervensystem lernt, Muskeln gezielter anzusteuern.":
+    "Strength also involves coordination. The nervous system learns to activate muscles more precisely.",
+  "Zwei Krafttrainingseinheiten pro Woche gelten als sinnvolle gesundheitliche Orientierung.":
+    "Two strength sessions a week are a common guideline.",
+  "7 zieht zwei, 8 setzt aus, 9 wünscht eine Farbe. Gleiche Farbe oder gleicher Wert – und die Hand zuerst leeren.":
+    "A seven means draw two, an eight skips a turn and a nine lets you choose the suit. Match the suit or rank and empty your hand first.",
+  "Wahrscheinlichkeit, Timing und die Frage, was die anderen aus wenigen Informationen machen.":
+    "Odds, timing and figuring out how others read the few clues they have.",
+  "Karten neu gemischt.": "Cards shuffled.",
+  "Sekunden.": "seconds.",
+  "Bot · anspruchsvoll": "Bot · challenging",
+  "♣ Gute Karten. Gute Gesellschaft.": "♣ Good cards. Good company.",
   "Favorite Shots – Fotogalerie von Fabian Deragisch": "Favorite Shots – photography by Fabian Deragisch",
   "Galerie verlassen und zur Website zurückkehren": "Leave the gallery and return to the website",
   "Interaktive Fotogalerie. Mit Pfeiltasten, Wischen oder Mausrad navigieren.":
@@ -656,12 +734,13 @@ const translations: Record<string, string> = {
 
   // Contact and footer
   "Einfach Hallo sagen.": "Just say hello.",
-  "E-Mail, LinkedIn oder Instagram.": "Email, LinkedIn, or Instagram.",
+  "Brieftaube fliegen lassen": "Let the carrier pigeon fly",
+  "Zurück nach oben": "Back to top",
   "Kontaktwege": "Contact options",
   "Kontaktweg wählen. Die Taube übernimmt den Rest.": "Choose a contact route. The pigeon will take it from here.",
   "Los": "Start",
   "Postfach": "Inbox",
-  "Meine Idee. Mein Feinschliff. Mit Codex umgesetzt.": "My idea. My finishing touches. Built with Codex.",
+  "Von mir gestaltet, mit Codex umgesetzt.": "Designed by me and built with Codex.",
   "Kein Tracking. Keine Werbung. Keine Cookies durch diese Website.":
     "No tracking. No ads. No cookies set by this website.",
   "Rechtliche Hinweise": "Legal information",
@@ -1036,7 +1115,7 @@ const patterns: Array<[RegExp, (...matches: string[]) => string]> = [
   [/^(\d+) verdeckte Karten$/, (count) => `${count} face-down cards`],
   [/^(\d+) im Stapel$/, (count) => `${count} in the pile`],
   [/^(\d+) Karten im Stapel$/, (count) => `${count} cards in the pile`],
-  [/^Nachziehstapel: (\d+) Karten$/, (count) => `Draw pile: ${count} cards`],
+  [/^(Stapel|Ziehen) (\d+) Karten?$/, (title, count) => `${translateString(title)} ${count} ${count === "1" ? "card" : "cards"}`],
   [/^Trumpf: (.+)$/, (suit) => `Trump: ${translateString(suit)}`],
   [/^([BDKA]|\d+) (Kreuz|Karo|Herz|Pik)$/, (rank, suit) => `${translateCardRank(rank)} of ${translateString(suit).toLowerCase()}`],
   [/^Stapel: (\d+)$/, (count) => `Pile: ${count}`],
@@ -1099,10 +1178,13 @@ const patterns: Array<[RegExp, (...matches: string[]) => string]> = [
   [/^(\d+) Karten überbieten$/, (count) => `beat ${count} cards`],
   [/^(\d+) Karte überbieten$/, (count) => `beat ${count} card`],
   [/^Kartentausch · höchste Karte gegen freie Wahl$/, () => `Card exchange · highest card for a card of the winner's choice`],
-  [/^Details zu (.+) anzeigen$/, (label) => `Show details for ${translateString(label)}`],
-  [/^Vorderseite von (.+) anzeigen$/, (label) => `Show front of ${translateString(label)}`],
+  [/^Genauer ansehen, (.+)$/, (label) => `View details, ${translateString(label)}`],
+  [/^Zur Vorderseite, (.+)$/, (label) => `Back to front, ${translateString(label)}`],
+  [/^Bild (\d+) von (\d+) anzeigen$/, (index, total) => `Show image ${index} of ${total}`],
+  [/^Alle (\d+) Fotos$/, (total) => `All ${total} photos`],
   [/^(.+) von (.+) auf Spotify hören$/, (album, artist) => `Listen to ${album} by ${artist} on Spotify`],
   [/^Alle (\d+) Fotos in der Fotogalerie ansehen$/, (count) => `View all ${count} photos in the gallery`],
+  [/^(10|[2-9AKQJ]) (Pik|Kreuz|Herz|Karo) bewegen$/, (rank, suit) => `Move ${rank} of ${({ Pik: "spades", Kreuz: "clubs", Herz: "hearts", Karo: "diamonds" } as Record<string, string>)[suit]}`],
   [/^Cover von (.+) von (.+)$/, (album, artist) => `Cover of ${album} by ${artist}`],
   [/^(.+) spielen \(neuer Tab\)$/, (game) => `Play ${translateString(game)} (new tab)`],
   [/^(.+) öffnen: (.+)$/, (label, detail) => `Open ${translateString(label).toLowerCase()}: ${translateString(detail)}`],
@@ -1133,7 +1215,7 @@ function translateCardRank(rank: string): string {
 
 function translateString(value: string): string {
   const normalized = value.trim().replace(/\s+/g, " ");
-  if (!normalized) return value;
+  if (!normalized) return "";
 
   const direct = translations[normalized];
   if (direct) return direct;
@@ -1159,7 +1241,9 @@ function isTranslatable(node: Node): boolean {
 }
 
 function translateTextNode(node: Text): void {
-  if (!isTranslatable(node)) return;
+  // Preserve whitespace-only nodes verbatim. Rewriting them would trigger
+  // the observer again and keep growing their leading and trailing spaces.
+  if (!node.data.trim() || !isTranslatable(node)) return;
   const source = node.data;
   const translated = node.parentElement?.hasAttribute("data-card-rank")
     ? translateCardRank(source.trim())
@@ -1206,10 +1290,36 @@ function translateTree(root: Node): void {
 
 function updateSwitches(locale: Locale): void {
   document.querySelectorAll<HTMLButtonElement>("[data-language-switch]").forEach((button) => {
-    button.setAttribute("aria-label", locale === "de" ? "Switch to English" : "Auf Deutsch wechseln");
+    const nextLocale = locale === "de" ? "en" : "de";
+    button.setAttribute("aria-label", locale === "de" ? "EN, Switch to English" : "DE, Auf Deutsch wechseln");
+    button.setAttribute("lang", nextLocale);
+    button.textContent = nextLocale.toUpperCase();
+    const current = button.parentElement?.querySelector<HTMLElement>("[data-current-language]");
+    if (current) {
+      current.lang = locale;
+      current.textContent = locale.toUpperCase();
+    }
     button.setAttribute("title", locale === "de" ? "English" : "Deutsch");
     button.dataset.locale = locale;
   });
+}
+
+// A manual scroll can leave an old fragment in the URL. Keep the reader in
+// the visible chapter on a language change, even if its translated length differs.
+function readingAnchor(): string {
+  if (!document.body.classList.contains("portfolio")) return location.hash;
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) return "kontakt";
+  const guide = Math.max(100, innerHeight * .3);
+  let current = "";
+  let top = -Infinity;
+  for (const section of document.querySelectorAll<HTMLElement>("main :is(section,article)[id], #persoenlich, #kontakt")) {
+    const y = section.getBoundingClientRect().top;
+    if (y <= guide && y > top) {
+      current = section.id;
+      top = y;
+    }
+  }
+  return current === "oben" ? "" : current;
 }
 
 function setupSwitches(locale: Locale): void {
@@ -1226,6 +1336,7 @@ function setupSwitches(locale: Locale): void {
     }
     const url = new URL(window.location.href);
     url.searchParams.set("lang", next);
+    url.hash = readingAnchor();
     window.location.assign(url.toString());
   });
 }

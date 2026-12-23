@@ -11,6 +11,7 @@ for (const mobile of [false, true]) {
     );
     test.setTimeout(60000);
     const context = await browser.newContext({
+      locale: "de-AT",
       viewport: mobile
         ? { width: 390, height: 844 }
         : { width: 1440, height: 1000 },
