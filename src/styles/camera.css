@@ -14,7 +14,9 @@
 .chapter-title span { display: inline-block; }
 .chapter-transition.with-exposure {
   height: 95svh;
-  --frame-height: calc(100svh - var(--header-height));
+  /* Cover the viewport with the address bar retracted, without resizing
+     the sticky surface on every frame of a browser toolbar animation. */
+  --frame-height: calc(100lvh - var(--header-height));
 }
 .with-exposure .chapter-run {
   pointer-events: none;
@@ -28,7 +30,7 @@
   top: var(--header-height);
   height: var(--frame-height);
   padding: 0;
-  overflow: clip;
+  overflow-x: clip;
   isolation: isolate;
 }
 .with-exposure .chapter-exposure {
@@ -36,7 +38,7 @@
   position: absolute;
   inset: 0;
   background: var(--ink);
-  overflow: clip;
+  clip-path: inset(0);
 }
 .chapter-exposure img {
   position: absolute;
@@ -47,17 +49,16 @@
   translate: 0 -26%;
   transform-origin: 50% 26%;
 }
-.chapter-exposure::after {
-  content: "";
+.chapter-shade {
   position: absolute;
   inset: 0;
   background: #10100f;
-  opacity: var(--shade, 0);
+  opacity: 0;
 }
 .portfolio .with-exposure .chapter-title {
   color: #fff;
   position: absolute;
-  bottom: 11%;
+  bottom: max(11%, 100lvh - 92svh);
   left: var(--gutter);
   font-size: min(10vw, 19svh, 12rem);
   line-height: .87;
@@ -65,8 +66,9 @@
   opacity: 0;
 }
 .with-exposure .chapter-title span { display: block; }
+.with-exposure .chapter-title > span { clip-path: inset(-.1em -.3em -.27em); }
 @media (max-aspect-ratio: 1) {
-  .portfolio .with-exposure .chapter-title { font-size: min(17vw, 13svh); bottom: 16%; }
+  .portfolio .with-exposure .chapter-title { font-size: min(17vw, 13svh); bottom: max(16%, 100lvh - 90svh); }
 }
 
 /* Viewfinder */
@@ -79,6 +81,7 @@
   padding-top: clamp(2.5rem, 5vw, 6rem);
 }
 .camera-card:has(:focus-visible) { opacity: 1 !important; pointer-events: auto !important; }
+.camera-card:has(:focus-visible) .camera-screen-top { opacity: 1 !important; }
 .chapter-transition:has(+ .camera-card :focus-visible) .chapter-transition-stage { visibility: hidden !important; }
 .camera-viewer, .camera-copy { min-width: 0; }
 .camera-screen-top {

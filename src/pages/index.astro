@@ -35,10 +35,10 @@ const structuredData = createProfilePageSchema({ siteUrl });
 
       <div class="opening-shell section-shell">
         <h1 class="opening-name" id="hero-title" data-opening-name translate="no" aria-label={profile.name}>
-          {heroNameLines.map((line, lineIndex) => (
+          {heroNameLines.map(line => (
             <span class="opening-name-line" aria-hidden="true">
               {Array.from(line).map((letter, index) => (
-                <span class="opening-letter" data-opening-letter style={`--order:${index + lineIndex * 4}`}>
+                <span class="opening-letter" data-opening-letter style={`--offset:${index - (line.length - 1) / 2}`}>
                   <span>{letter}</span>
                 </span>
               ))}

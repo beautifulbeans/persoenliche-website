@@ -200,6 +200,7 @@ test.describe('phone gestures', () => {
   test('a tap sends a wave through the opening, which fully settles', async ({ page }) => {
     await open(page);
     const canvas = page.locator('[data-opening-threads]');
+    await expect(page.locator('[data-opening-stage]')).not.toHaveAttribute('data-intro', '');
     const sample = () => canvas.evaluate(el => {
       const c = el as HTMLCanvasElement;
       // Read a copy. Repeated readback on the live canvas itself can switch
@@ -276,4 +277,62 @@ test('the English stock button retains its label and card count when rendered dy
   await page.evaluate(afterFrame);
   expect(await stock.evaluate(el => el.textContent!.length)).toBeLessThan(20);
   expect(errors).toEqual([]);
+});
+
+test('the opening reveals whole words and yields immediately to navigation', async ({page}) => {
+  await page.goto('/?lang=de', {waitUntil:'domcontentloaded'});
+  const stage = page.locator('[data-opening-stage]');
+  const timings = await page.locator('.opening-name-line').evaluateAll(words =>
+    words.map(word => Array.from(word.querySelectorAll('.opening-letter > span'), letter =>
+      getComputedStyle(letter).animationDelay)));
+  expect(timings[0]).toEqual(Array(6).fill('0.3s'));
+  expect(timings[1]).toEqual(Array(9).fill('0.4s'));
+  await page.evaluate(() => scrollTo({top: 130, behavior: 'instant'}));
+  await expect(stage).not.toHaveAttribute('data-intro', '', {timeout: 850});
+  await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
+  await page.evaluate(afterFrame);
+  await expect(page.locator('.opening-letter > span').last()).toHaveCSS('transform', 'none');
+  await page.locator('.site-header [data-language-switch]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(stage).not.toHaveAttribute('data-intro', '');
+  await open(page, '/?lang=en#persoenlich');
+  await expect(stage).not.toHaveAttribute('data-intro', '');
+  await expect(page.locator('.chapter-title')).toBeInViewport();
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await open(page);
+  await expect(stage).not.toHaveAttribute('data-intro', '');
+  await expect(page.locator('.opening-threads')).toHaveCSS('animation-name', 'none');
+});
+
+test.describe('mobile photography', () => {
+  test.use({ isMobile: true, hasTouch: true, deviceScaleFactor: 3, viewport: { width: 390, height: 844 } });
+
+  test('the photo stays anchored through fast reversals and meets the camera without a jump', async ({ page }) => {
+    await open(page);
+    await goToProgress(page, -.4);
+    await page.locator('.chapter-exposure img').evaluate(el => (el as HTMLImageElement).decode());
+    const samples = await page.evaluate(async () => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const run = box('#kapitelwechsel');
+      const origin = scrollY + run.top - box('.site-header').height;
+      const results = [];
+      for (const p of [.12,.35,.55,.72,.81,.87,.94,.55,.12,.87]) {
+        scrollTo({ top:origin + run.height*p, behavior:'instant' });
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const img = box('.chapter-exposure img');
+        const camera = box('.camera-frames');
+        results.push({
+          focus:img.top + img.height*.26, width: img.width, overflow: document.documentElement.scrollWidth - innerWidth,
+          mismatch: Math.max(Math.abs(img.top-camera.top), Math.abs(img.left-camera.left), Math.abs(img.width-camera.width)),
+        });
+      }
+      return results;
+    });
+    for (const sample of samples) expect(sample.overflow).toBe(0);
+    for (const sample of samples.slice(0,5)) expect(Math.abs(sample.focus - samples[0].focus)).toBeLessThan(12);
+    for (const sample of samples.slice(5,7)) expect(sample.mismatch).toBeLessThan(1);
+    expect(samples[7]).toEqual(samples[2]);
+    expect(samples[8]).toEqual(samples[0]);
+    expect(samples[9]).toEqual(samples[5]);
+  });
 });

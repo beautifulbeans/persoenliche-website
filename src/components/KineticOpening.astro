@@ -1,5 +1,15 @@
 <canvas class="opening-threads" data-opening-threads aria-hidden="true"></canvas>
 
+<script is:inline>
+  // Decide before the name is painted. A language switch, deep link or
+  // history navigation should go straight to the settled design.
+  if (!location.hash && !scrollY && !document.referrer.startsWith(location.origin + "/") &&
+      performance.getEntriesByType("navigation")[0]?.type !== "back_forward" &&
+      matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    document.currentScript.parentElement.setAttribute("data-intro", "");
+  }
+</script>
+
 <script>
   import { onScrollFrame } from "../scripts/scroll-frame";
 
@@ -11,6 +21,9 @@
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const dark = matchMedia("(prefers-color-scheme: dark)");
   const ctx = canvas.getContext("2d");
+  const sweep = canvas.getAnimations()[0];
+  let firstPaint = true;
+  let accelerated = false;
   let w = 0, h = 0, raf = 0, last = 0;
   let indexTop = 0;
   let visible = true;
@@ -24,6 +37,7 @@
   type Strand = { x: number; y: number }[];
   let strands: Strand[] = [];
   let ribbon: Path2D[] = [];
+  let spine = new Path2D();
 
   // Cross-sections of a ribbon. Each cubic is shared by the strands, with
   // a different bend at each edge. Only resample when the viewport changes.
@@ -67,6 +81,15 @@
     raf = 0;
     if (!ctx || !visible || document.hidden || !ribbon.length) return;
     const still = motion.matches;
+    // WebKit can start the CSS clock well before the first canvas frame.
+    // Synchronise the sweep and both words while the text is still masked.
+    if (firstPaint && sweep?.playState === "running" && !accelerated) {
+      const words = name.getAnimations({ subtree: true });
+      if (Number(words[0]?.currentTime) < 300) {
+        for (const animation of [sweep, ...words]) animation.startTime = now;
+      }
+    }
+    firstPaint = false;
     const speed = 1 - Math.exp(-Math.min(64, now - last) / 78);
     last = now;
     if (now > touchEnd && touchEnd) { target.weight = 0; touchEnd = 0; }
@@ -81,19 +104,37 @@
     ctx.strokeStyle = ink;
     ctx.lineWidth = w < 640 ? .76 : .86;
     ctx.lineJoin = "round";
+    // The clipping sweep and the canvas share a clock, even after a slow
+    // load or an interruption. Only the opening needs intermediate cubics.
+    const opening = !still && sweep?.playState === "running";
+    const elapsed = opening ? Number(sweep.currentTime) : Infinity;
+    const fan = clamp((elapsed - 180) / 190);
+    if (fan < 1) {
+      ctx.globalAlpha = 1 - fan;
+      ctx.stroke(spine);
+    }
     ripples = ripples.filter(r => now - r.time < 980);
     // Draw the exact cubic curves at rest. Only the interactive distortion
     // needs a sampled mesh, built lazily on the first gesture.
     const disturbed = !still && (reach > .01 || ripples.length > 0);
     if (disturbed && !strands.length) strands = ribbon.map((_, i) => trace(i / (ribbon.length - 1)));
-    for (let i = 0; i < ribbon.length; i++) {
+    for (let i = 0; fan > 0 && i < ribbon.length; i++) {
       const p = i / (ribbon.length - 1);
-      ctx.globalAlpha = .42 + .36 * Math.sin(p * Math.PI);
+      const t = clamp((elapsed - 180 - Math.abs(p - .5) * 144) / 1098);
+      if (!t) continue;
+      ctx.globalAlpha = clamp(t * 5.5) * (.42 + .36 * Math.sin(p * Math.PI));
+      const spread = 1 - (1 - t) ** 3 + .074 * Math.sin(t * Math.PI) ** 2;
+      const bend = .5 + (p - .5) * spread;
       if (!disturbed) {
-        ctx.stroke(ribbon[i]);
+        if (t === 1) ctx.stroke(ribbon[i]);
+        else {
+          const path = new Path2D();
+          trace(bend, path);
+          ctx.stroke(path);
+        }
         continue;
       }
-      const strand = strands[i];
+      const strand = t === 1 ? strands[i] : trace(bend);
       ctx.beginPath();
       for (const { x, y } of strand) {
         let shift = 0;
@@ -118,7 +159,7 @@
       const lift = f * f * reach * -.18;
       letters[i].style.transform = Math.abs(lift) > .05 ? `translateY(${lift.toFixed(2)}px)` : "";
     }
-    if (!still && (touchEnd || ripples.length ||
+    if (!still && (opening || touchEnd || ripples.length ||
         Math.abs(target.weight - pointer.weight) > .001 ||
         Math.abs(target.x - pointer.x) + Math.abs(target.y - pointer.y) > .1)) wake();
   }
@@ -145,6 +186,8 @@
       canvas.height = Math.round(h * pixels);
       ctx.setTransform(pixels, 0, 0, pixels, 0, 0);
       strands = [];
+      spine = new Path2D();
+      trace(.5, spine);
       const count = w < 640 ? 36 : 60;
       ribbon = Array.from({ length: count }, (_, i) => {
         const path = new Path2D();
@@ -173,6 +216,13 @@
     if (e.pointerType !== "mouse") touchEnd = time + 230;
   });
   stage.addEventListener("pointerleave", () => { target.weight = 0; wake(); });
+  stage.addEventListener("pointercancel", () => {
+    // A native swipe has taken over from a tap.
+    touchEnd = 0;
+    target.weight = 0;
+    ripples = [];
+    wake();
+  });
   new IntersectionObserver(([record]) => {
     visible = record.isIntersecting;
     if (visible) wake();
@@ -180,6 +230,12 @@
   }).observe(stage);
   function parallax() {
     const shift = motion.matches || !h ? 0 : clamp(scrollY / h);
+    if (shift > .015 && !accelerated && sweep?.playState === "running") {
+      accelerated = true;
+      for (const animation of [sweep, ...name.getAnimations({ subtree: true })]) {
+        animation.updatePlaybackRate(6);
+      }
+    }
     if (!visible && shift >= 1) return;
     // On phones the ribbon folds towards the rule, keeping the links clear.
     const fold = shift * .44;
@@ -189,6 +245,15 @@
     name.style.transform = shift ? `translateY(${shift * h * .09}px)` : "";
   }
   onScrollFrame(parallax);
+  if (sweep) {
+    const settle = () => {
+      stage.removeAttribute("data-intro");
+      wake();
+    };
+    sweep.onfinish = settle;
+    sweep.oncancel = settle;
+    window.addEventListener("pagehide", settle, { once: true });
+  } else stage.removeAttribute("data-intro");
   motion.addEventListener("change", () => {
     target.weight = 0;
     pointer.weight = 0;
